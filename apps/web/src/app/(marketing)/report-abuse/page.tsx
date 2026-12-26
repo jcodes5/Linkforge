@@ -5,6 +5,12 @@ import { ReportAbuseForm } from '@/features/abuse/report-abuse-form';
 export const metadata: Metadata = {
   title: 'Report abuse',
   description: 'Report a LinkForge short link used for phishing, malware, spam, or other abuse.',
+  alternates: { canonical: '/report-abuse' },
+  openGraph: {
+    title: 'Report abuse · LinkForge',
+    description: 'Report a LinkForge short link used for phishing, malware, spam, or other abuse.',
+    url: '/report-abuse',
+  },
 };
 
 export default function ReportAbusePage() {

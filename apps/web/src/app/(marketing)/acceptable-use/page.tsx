@@ -5,6 +5,12 @@ import { LegalShell } from '@/components/legal-shell';
 export const metadata: Metadata = {
   title: 'Acceptable Use Policy',
   description: 'What is and is not allowed on the LinkForge URL shortening platform.',
+  alternates: { canonical: '/acceptable-use' },
+  openGraph: {
+    title: 'Acceptable Use Policy · LinkForge',
+    description: 'What is and is not allowed on the LinkForge URL shortening platform.',
+    url: '/acceptable-use',
+  },
 };
 
 export default function AcceptableUsePage() {

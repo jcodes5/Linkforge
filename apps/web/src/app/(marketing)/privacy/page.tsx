@@ -6,6 +6,12 @@ import { SUPPORT_EMAIL } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'How LinkForge collects, uses, and protects personal information.',
+  alternates: { canonical: '/privacy' },
+  openGraph: {
+    title: 'Privacy Policy · LinkForge',
+    description: 'How LinkForge collects, uses, and protects personal information.',
+    url: '/privacy',
+  },
 };
 
 export default function PrivacyPage() {

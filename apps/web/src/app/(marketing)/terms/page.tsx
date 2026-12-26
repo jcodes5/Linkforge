@@ -6,6 +6,12 @@ import { SUPPORT_EMAIL } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Terms of Service',
   description: 'The terms that govern use of the LinkForge URL shortening service.',
+  alternates: { canonical: '/terms' },
+  openGraph: {
+    title: 'Terms of Service · LinkForge',
+    description: 'The terms that govern use of the LinkForge URL shortening service.',
+    url: '/terms',
+  },
 };
 
 export default function TermsPage() {
