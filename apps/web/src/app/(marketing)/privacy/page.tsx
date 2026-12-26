@@ -13,6 +13,7 @@ export default function PrivacyPage() {
     <LegalShell
       title="Privacy Policy"
       summary="This policy explains what information LinkForge processes, why we process it, and the choices available to you."
+      current="privacy"
     >
       <h2>Scope</h2>
       <p>

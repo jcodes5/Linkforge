@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { authClient } from '@/lib/auth-client';
 import { safeRedirectPath } from '@/lib/navigation';
 import { authErrorMessage } from './auth-errors';
+import { AuthHeading } from './auth-heading';
 
 function verifiedCallbackPath(destination: string): string {
   const params = new URLSearchParams({ verified: '1' });
@@ -76,12 +77,11 @@ export function VerifyEmailPanel({
 
     return (
       <div className="space-y-5">
-        <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">Email verified</h1>
-          <p className="text-sm leading-6 text-muted">
-            Your account is ready. Sign in to continue.
-          </p>
-        </div>
+        <AuthHeading
+          eyebrow="Email verification"
+          title="Email verified"
+          description="Your account is ready. Sign in to continue."
+        />
 
         <Alert tone="success">Verification complete.</Alert>
 
@@ -94,12 +94,11 @@ export function VerifyEmailPanel({
 
   return (
     <div className="space-y-5">
-      <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Check your email</h1>
-        <p className="text-sm leading-6 text-muted">
-          Verify your email before signing in. If the message has not arrived, request another link.
-        </p>
-      </div>
+      <AuthHeading
+        eyebrow="Email verification"
+        title="Check your email"
+        description="Verify your email before signing in. If the message has not arrived, request another link."
+      />
 
       {error ? <Alert tone="error">{error}</Alert> : null}
       {message ? <Alert tone="success">{message}</Alert> : null}

@@ -12,6 +12,7 @@ export default function AcceptableUsePage() {
     <LegalShell
       title="Acceptable Use Policy"
       summary="LinkForge exists to make sharing links safer and clearer. This policy describes the conduct and content we prohibit."
+      current="acceptable-use"
     >
       <h2>Prohibited uses</h2>
       <p>You may not use LinkForge, or create short links, to:</p>

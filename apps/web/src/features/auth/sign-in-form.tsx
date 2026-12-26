@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { authClient } from '@/lib/auth-client';
 import { safeRedirectPath } from '@/lib/navigation';
 import { authErrorMessage } from './auth-errors';
+import { AuthHeading } from './auth-heading';
 
 export function SignInForm({ redirectTo }: { redirectTo?: string }) {
   const router = useRouter();
@@ -48,12 +49,11 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
 
   return (
     <form className="space-y-5" onSubmit={handleSubmit} noValidate>
-      <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
-        <p className="text-sm leading-6 text-muted">
-          Sign in to manage your short links and workspace.
-        </p>
-      </div>
+      <AuthHeading
+        eyebrow="Account access"
+        title="Welcome back"
+        description="Sign in to manage your short links and workspace."
+      />
 
       {error ? (
         <Alert tone="error">

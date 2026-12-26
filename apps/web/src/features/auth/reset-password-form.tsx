@@ -9,6 +9,7 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { authClient } from '@/lib/auth-client';
 import { authErrorMessage } from './auth-errors';
+import { AuthHeading } from './auth-heading';
 
 export function ResetPasswordForm({ token }: { token?: string }) {
   const router = useRouter();
@@ -54,12 +55,11 @@ export function ResetPasswordForm({ token }: { token?: string }) {
 
   return (
     <form className="space-y-5" onSubmit={handleSubmit} noValidate>
-      <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Choose a new password</h1>
-        <p className="text-sm leading-6 text-muted">
-          Sign in with the new password after saving it.
-        </p>
-      </div>
+      <AuthHeading
+        eyebrow="New password"
+        title="Choose a new password"
+        description="Sign in with the new password after saving it."
+      />
 
       {error ? <Alert tone="error">{error}</Alert> : null}
 

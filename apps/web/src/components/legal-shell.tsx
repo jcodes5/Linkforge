@@ -1,62 +1,95 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Eyebrow } from '@/components/marketing/section';
+import { cn } from '@/lib/cn';
 import { LEGAL_LAST_UPDATED, SUPPORT_EMAIL } from '@/lib/site';
 
-const LEGAL_NAVIGATION = [
-  { href: '/privacy', label: 'Privacy' },
-  { href: '/terms', label: 'Terms' },
-  { href: '/acceptable-use', label: 'Acceptable use' },
-  { href: '/report-abuse', label: 'Report abuse' },
+export type LegalPageSlug = 'privacy' | 'terms' | 'acceptable-use' | 'report-abuse';
+
+const LEGAL_NAVIGATION: Array<{ slug: LegalPageSlug; href: string; label: string }> = [
+  { slug: 'privacy', href: '/privacy', label: 'Privacy Policy' },
+  { slug: 'terms', href: '/terms', label: 'Terms of Service' },
+  { slug: 'acceptable-use', href: '/acceptable-use', label: 'Acceptable Use' },
+  { slug: 'report-abuse', href: '/report-abuse', label: 'Report Abuse' },
 ];
 
 export function LegalShell({
   title,
   summary,
+  current,
   children,
 }: {
   title: string;
   summary: string;
+  current: LegalPageSlug;
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col px-6 py-8 sm:px-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
-          LinkForge
-        </Link>
-        <nav aria-label="Legal" className="flex flex-wrap items-center gap-1 text-sm">
-          {LEGAL_NAVIGATION.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-md px-2.5 py-1.5 font-medium text-muted transition hover:bg-ink/5 hover:text-ink"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-      </header>
+    <div className="relative">
+      <div
+        aria-hidden="true"
+        className="blueprint-grid blueprint-fade pointer-events-none absolute inset-x-0 top-0 h-56 opacity-50"
+      />
+      <div className="relative mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-14">
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-muted">
+              Public policies
+            </p>
+            <nav aria-label="Legal" className="mt-3 flex flex-wrap gap-2 lg:flex-col lg:gap-1">
+              {LEGAL_NAVIGATION.map((item) => {
+                const active = item.slug === current;
 
-      <article className="mx-auto w-full max-w-3xl flex-1 py-12">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Legal</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
-        <p className="mt-4 text-base leading-7 text-muted">{summary}</p>
-        <p className="mt-2 text-xs text-muted">Last updated: {LEGAL_LAST_UPDATED}</p>
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'rounded-lg px-3 py-2 text-sm transition-colors',
+                      active
+                        ? 'border border-line bg-panel font-semibold text-ink shadow-panel'
+                        : 'text-muted hover:bg-ink/5 hover:text-ink',
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
 
-        <div className="mt-8 space-y-4 text-sm leading-7 text-muted [&_a]:font-medium [&_a]:text-accent [&_a]:hover:text-accent-strong [&_h2]:mt-8 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-ink [&_li]:pl-1 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
-          {children}
+            <div className="mt-6 hidden rounded-xl border border-line bg-panel/70 p-4 lg:block">
+              <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
+                Questions
+              </p>
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="mt-1.5 block break-all text-xs font-medium text-accent hover:text-accent-strong"
+              >
+                {SUPPORT_EMAIL}
+              </a>
+            </div>
+          </aside>
+
+          <article className="min-w-0 max-w-3xl">
+            <Eyebrow>Legal</Eyebrow>
+            <h1 className="mt-4 text-3xl font-semibold tracking-[-0.035em] text-balance sm:text-5xl">
+              {title}
+            </h1>
+            <p className="mt-4 text-base leading-7 text-muted sm:text-lg sm:leading-8">{summary}</p>
+            <div className="mt-6 flex flex-col gap-1.5 border-b border-line pb-8 font-mono text-[10px] uppercase tracking-[0.14em] text-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+              <span>Last updated: {LEGAL_LAST_UPDATED}</span>
+              <span
+                aria-hidden="true"
+                className="hidden h-1 w-1 rounded-full bg-line-strong sm:inline-block"
+              />
+              <span>LinkForge public policy</span>
+            </div>
+
+            <div className="legal-prose mt-8">{children}</div>
+          </article>
         </div>
-      </article>
-
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-xs text-muted">
-        <p>© {new Date().getFullYear()} LinkForge. All rights reserved.</p>
-        <p>
-          Questions?{' '}
-          <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-accent">
-            {SUPPORT_EMAIL}
-          </a>
-        </p>
-      </footer>
-    </main>
+      </div>
+    </div>
   );
 }

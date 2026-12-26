@@ -13,6 +13,7 @@ export default function TermsPage() {
     <LegalShell
       title="Terms of Service"
       summary="These terms govern your access to and use of LinkForge. By creating an account or using the service, you agree to them."
+      current="terms"
     >
       <h2>Using LinkForge</h2>
       <p>

@@ -61,7 +61,7 @@ export function ReportAbuseForm() {
 
   if (receipt) {
     return (
-      <div className="space-y-5 rounded-xl border border-line bg-panel p-6">
+      <div className="space-y-5 rounded-2xl border border-line-strong bg-panel p-6 shadow-panel sm:p-7">
         <Alert tone="success">Report received. Our moderation team will review it.</Alert>
         <dl className="space-y-3 text-sm">
           <div className="flex flex-wrap justify-between gap-2">
@@ -90,7 +90,7 @@ export function ReportAbuseForm() {
 
   return (
     <form
-      className="space-y-5 rounded-xl border border-line bg-panel p-6"
+      className="space-y-5 rounded-2xl border border-line-strong bg-panel p-6 shadow-panel sm:p-7"
       onSubmit={handleSubmit}
       noValidate
     >

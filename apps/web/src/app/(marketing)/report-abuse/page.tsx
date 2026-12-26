@@ -12,6 +12,7 @@ export default function ReportAbusePage() {
     <LegalShell
       title="Report abuse"
       summary="Use this form to report a LinkForge short link that leads to phishing, malware, spam, harassment, or other harmful content."
+      current="report-abuse"
     >
       <div className="space-y-4">
         <p>

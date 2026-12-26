@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { authClient } from '@/lib/auth-client';
 import { safeRedirectPath } from '@/lib/navigation';
 import { authErrorMessage } from './auth-errors';
+import { AuthHeading } from './auth-heading';
 
 function verifyPath(email: string, destination: string, verified = false): string {
   const params = new URLSearchParams();
@@ -70,12 +71,11 @@ export function SignUpForm({ redirectTo }: { redirectTo?: string }) {
 
   return (
     <form className="space-y-5" onSubmit={handleSubmit} noValidate>
-      <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Create your account</h1>
-        <p className="text-sm leading-6 text-muted">
-          Your personal workspace is created automatically after registration.
-        </p>
-      </div>
+      <AuthHeading
+        eyebrow="New workspace"
+        title="Create your account"
+        description="Your personal workspace is created automatically after registration."
+      />
 
       {error ? <Alert tone="error">{error}</Alert> : null}
 

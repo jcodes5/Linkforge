@@ -127,7 +127,7 @@ export function InvitationAcceptance({ token }: { token: string }) {
   if (preview.error || !preview.data) {
     return (
       <div className="space-y-5">
-        <h1 className="text-2xl font-semibold tracking-tight">Invitation unavailable</h1>
+        <h1 className="text-2xl font-semibold tracking-[-0.03em]">Invitation unavailable</h1>
         <Alert tone="error">{errorMessage(preview.error)}</Alert>
         <Link
           href="/"
@@ -144,11 +144,11 @@ export function InvitationAcceptance({ token }: { token: string }) {
   if (accept.data) {
     return (
       <div className="space-y-5">
-        <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+        <div className="space-y-2.5">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-accent">
             Invitation accepted
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight">You&apos;re in</h1>
+          <h1 className="text-2xl font-semibold tracking-[-0.03em]">You&apos;re in</h1>
         </div>
 
         <Alert tone="success">
@@ -171,12 +171,12 @@ export function InvitationAcceptance({ token }: { token: string }) {
 
   return (
     <div className="space-y-5">
-      <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+      <div className="space-y-2.5">
+        <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-accent">
           Workspace invitation
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{invitation.workspaceName}</h1>
+          <h1 className="text-2xl font-semibold tracking-[-0.03em]">{invitation.workspaceName}</h1>
           <Badge tone={statusTone(status)}>{STATUS_LABELS[status]}</Badge>
         </div>
         <p className="text-sm leading-6 text-muted">
