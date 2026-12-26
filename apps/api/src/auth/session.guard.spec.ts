@@ -56,6 +56,20 @@ describe('SessionGuard', () => {
     ).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
+  it('continues without loading a session when an API key is attached', async () => {
+    const request = {
+      apiKeyContext: {
+        id: 'key-1',
+        workspaceId: '11111111-1111-4111-8111-111111111111',
+        scopes: ['links:read'],
+      },
+    } as unknown as AuthenticatedRequest;
+
+    await expect(createGuard().canActivate(httpContext(request))).resolves.toBe(true);
+    expect(getSession).not.toHaveBeenCalled();
+    expect(request.authContext).toBeUndefined();
+  });
+
   it('rejects unverified sessions', async () => {
     getSession.mockResolvedValue(sessionFixture(false));
 

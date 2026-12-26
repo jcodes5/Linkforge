@@ -5,12 +5,15 @@ import {
   acceptWorkspaceInvitationResultSchema,
   accountSchema,
   apiErrorEnvelopeSchema,
+  apiKeyCreatedSchema,
+  apiKeySchema,
   apiResponseSchema,
   auditLogListPageSchema,
   deleteLinkResultSchema,
   linkAnalyticsSchema,
   linkListPageSchema,
   linkSummarySchema,
+  revokeApiKeyResultSchema,
   workspaceAnalyticsSchema,
   workspaceDetailSchema,
   workspaceInvitationCreatedSchema,
@@ -27,8 +30,11 @@ import {
   type AcceptWorkspaceInvitationResult,
   type Account,
   type AnalyticsRangeDays,
+  type ApiKey,
+  type ApiKeyCreated,
   type AuditLogListPage,
   type CreateAbuseReportInput,
+  type CreateApiKeyInput,
   type CreateLinkInput,
   type CreateWorkspaceInvitationInput,
   type DeleteLinkResult,
@@ -36,6 +42,7 @@ import {
   type LinkListPage,
   type LinkListStateContract,
   type LinkSummary,
+  type RevokeApiKeyResult,
   type UpdateAbuseReportInput,
   type UpdateLinkInput,
   type UpdateWorkspaceInput,
@@ -52,7 +59,7 @@ import {
 } from '@linkforge/contracts';
 import { z, type ZodType } from 'zod';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
 export class ApiClientError extends Error {
   readonly code: string;
@@ -90,7 +97,7 @@ async function apiEnvelopeRequest<T>(
   let response: Response;
 
   try {
-    response = await fetch(`${API_URL}/v1${path}`, {
+    response = await fetch(`${API_BASE_URL}/v1${path}`, {
       ...init,
       headers,
       credentials: 'include',
@@ -212,6 +219,29 @@ export function removeWorkspaceMember(
       method: 'DELETE',
     },
   );
+}
+
+export function getWorkspaceApiKeys(workspaceId: string): Promise<ApiKey[]> {
+  return apiRequest(`/workspaces/${workspaceId}/api-keys`, z.array(apiKeySchema));
+}
+
+export function createWorkspaceApiKey(
+  workspaceId: string,
+  input: CreateApiKeyInput,
+): Promise<ApiKeyCreated> {
+  return apiRequest(`/workspaces/${workspaceId}/api-keys`, apiKeyCreatedSchema, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function revokeWorkspaceApiKey(
+  workspaceId: string,
+  apiKeyId: string,
+): Promise<RevokeApiKeyResult> {
+  return apiRequest(`/workspaces/${workspaceId}/api-keys/${apiKeyId}`, revokeApiKeyResultSchema, {
+    method: 'DELETE',
+  });
 }
 
 export function getWorkspaceInvitationPreview(token: string): Promise<WorkspaceInvitationPreview> {

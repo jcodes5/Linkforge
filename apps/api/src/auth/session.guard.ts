@@ -18,6 +18,11 @@ export class SessionGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+
+    if (request.apiKeyContext) {
+      return true;
+    }
+
     const session = await this.auth.getSession(request.headers);
 
     if (!session) {

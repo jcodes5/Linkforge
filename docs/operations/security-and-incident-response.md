@@ -11,12 +11,24 @@
   and self role changes/removal are blocked. Invitation tokens are 32 random bytes stored only as
   SHA-256 hashes, expire after seven days, and require a verified session with the matching email
   to accept. Pending invitations are unique per workspace and lowercased email.
+- **API keys:** Workspace owners/admins with `api-keys:manage` create, list, and revoke scoped keys
+  over verified sessions; API keys themselves cannot manage members, keys, workspaces, audit logs, or
+  moderation. Keys are `lf_live_<12-char lookup>.<43-char secret>` with 32 random bytes of secret
+  entropy. PostgreSQL stores only the lookup prefix and a SHA-256 hash of the full key; hashes are
+  compared in constant time, the raw secret is shown once at creation, and it is never written to
+  logs or audit metadata. Keys are accepted only as `Authorization: Bearer` on workspace links and
+  analytics routes and are bound to their own workspace. Grantable scopes are `links:read`,
+  `links:create`, `links:update`, `links:delete`, and `analytics:read`; non-API permissions such as
+  `workspace:read`, `members:manage`, `audit:read`, and `api-keys:manage` cannot be granted. Expired
+  and revoked keys return `401 INVALID_API_KEY`; workspace mismatch returns
+  `403 API_KEY_WORKSPACE_MISMATCH`; missing scope returns `403 INSUFFICIENT_API_KEY_SCOPE`.
 - **Rate limiting:** Redis fixed-window counters protect auth routes (`/api/auth`), general API routes
-  (`/v1/*`), redirects (`/r/*`), public abuse submissions, per-user link creation, and per-user
-  workspace invitation creation (`RATE_LIMIT_INVITE_PER_10_MINUTES`, default 20 per 10 minutes). Keys contain
-  only SHA-256 hashes of client identifiers. `429` responses include `Retry-After` and
-  `RateLimit-*` headers. If Redis is unavailable, the API logs `rate_limit.redis_unavailable` and
-  falls back to per-process in-memory counters.
+  (`/v1/*`), redirects (`/r/*`), public abuse submissions, per-user link creation, per-user
+  workspace invitation creation (`RATE_LIMIT_INVITE_PER_10_MINUTES`, default 20 per 10 minutes),
+  per-key API traffic (`RATE_LIMIT_API_KEY_PER_MINUTE`, default 120 per minute), and per-key link
+  creation. Keys contain only SHA-256 hashes of client identifiers. `429` responses include
+  `Retry-After` and `RateLimit-*` headers. If Redis is unavailable, the API logs
+  `rate_limit.redis_unavailable` and falls back to per-process in-memory counters.
 - **Trusted proxy:** `TRUST_PROXY=false` by default. Enable it only when the API is behind a trusted
   reverse proxy that overwrites `X-Forwarded-For`; otherwise clients can spoof IPs to evade limits
   and distort logs/audit context.
@@ -30,11 +42,13 @@ no-store`.
 - **Audit logging:** Link create/update/delete, workspace updates, workspace member invitations and
   membership changes (`workspace_member.invited`, `workspace_member.invitation_accepted`,
   `workspace_member.invitation_revoked`, `workspace_member.role_changed`,
-  `workspace_member.removed`), abuse submissions, and abuse status changes write to `audit_logs` with
-  actor, resource, metadata, and an HMAC-SHA256 hash of the IP address (`AUDIT_IP_HASH_SECRET`,
-  falling back to `BETTER_AUTH_SECRET`). Invitation tokens are never written to audit metadata or
-  production logs. Workspace owners/admins with `audit:read` can view workspace-scoped events at
-  `/dashboard/audit`.
+  `workspace_member.removed`), API key creation/revocation (`api_key.created`, `api_key.revoked`),
+  abuse submissions, and abuse status changes write to `audit_logs` with actor, resource, metadata,
+  and an HMAC-SHA256 hash of the IP address (`AUDIT_IP_HASH_SECRET`, falling back to
+  `BETTER_AUTH_SECRET`). Links created, updated, or deleted with an API key record
+  `actorUserId: null` plus `metadata.actorType: "api_key"` and `metadata.apiKeyId`; invitation tokens
+  and API key secrets are never written to audit metadata or production logs. Workspace
+  owners/admins with `audit:read` can view workspace-scoped events at `/dashboard/audit`.
 - **Workspace invitations:** Invitation links are bearer secrets and grant the ability to join a
   workspace only after an authenticated, verified account with the matching email accepts. Only a
   SHA-256 hash of the 32-byte token is stored. The public preview at `GET /v1/invitations/:token`
@@ -106,6 +120,18 @@ Removing the member also invalidates reuse of that accepted token. Do not paste 
 into tickets, public channels, or incident reports; reference the invitation ID and workspace
 instead. Share replacement URLs through the same secure channel used for the invitee's email.
 
+### Workspace API key exposure
+
+Treat a workspace API key as a bearer secret. If a key is exposed, an owner/admin must revoke it
+immediately at `/dashboard/api-keys`; the key is rejected on the next request and cannot be
+un-revoked. Review `api_key.created`, `api_key.revoked`, and link `link.created`/`link.updated`/
+`link.deleted` audit events filtered by `metadata.apiKeyId` and workspace scope for unexpected use,
+then create a replacement key with the minimum required scopes and expiry. Do not paste raw API keys
+into tickets, chat, public channels, or incident reports; reference the key ID and prefix only. The
+raw key is shown only once and is not recoverable from PostgreSQL, logs, or audit records. If a key
+was used to create links that may be malicious, disable those links from the owning workspace and
+follow the abuse workflow.
+
 ### Account-level abuse
 
 Repeated malicious link creation or invitation creation is throttled per user (`RATE_LIMIT_LINK_CREATE_PER_MINUTE` and `RATE_LIMIT_INVITE_PER_10_MINUTES`)
@@ -126,8 +152,9 @@ tooling improvement.
 ### 2. Contain
 
 - **Compromised session/account:** rotate affected credentials, invalidate sessions (rotate
-  `BETTER_AUTH_SECRET` only as a last resort because it signs out all users), remove admin allowlist
-  entries, and disable abusive workspace links.
+  `BETTER_AUTH_SECRET` only as a last resort because it signs out all users), revoke workspace API
+  keys created or accessible through the account, remove admin allowlist entries, and disable
+  abusive workspace links.
 - **Leaked API/Resend/database/Redis/metrics secret:** rotate the specific secret, redeploy, revoke old
   credentials, and review access logs for the exposure window.
 - **Malicious redirects/abuse campaign:** disable links, preserve analytics/audit evidence, tighten
@@ -175,9 +202,10 @@ tooling improvement.
   `Retry-After` and `RateLimit-*` headers, then restore the production value and rolling restart.
 - Review authorization tests for new workspace routes: cross-workspace access must return `404`;
   insufficient roles must return `403` without leaking data; integration tests must cover editor
-  and viewer denial on invitation/member management, role-rank limits, immutable ownership, and
-  self-change/self-removal protection; admin routes must require both session and platform admin
-  allowlist.
+  and viewer denial on invitation/member management and API key management, role-rank limits,
+  immutable ownership, self-change/self-removal protection, and API key hash-only storage,
+  workspace binding, scope denial, expiration, revocation, audit metadata, and one-time secret
+  display; admin routes must require both session and platform admin allowlist.
 - Before adding file uploads, outbound webhooks, HTML rendering of user content, or account deletion,
   add threat modeling and abuse controls for those features first.
 
@@ -193,6 +221,6 @@ tooling improvement.
   and privacy review before storing longer-term raw events.
 - Moderation does not yet auto-suspend accounts or links, and there is no platform-wide admin audit
   view beyond workspace-scoped events for matched links. Manual incident procedures cover these gaps.
-- Rate limiting is fixed-window per API process identifier (client IP or user ID for link creation)
-  and memory fallback is per replica; use managed Redis in production and tune limits after load
-  testing.
+- Rate limiting is fixed-window per API process identifier (client IP, user ID, or API key ID) and
+  memory fallback is per replica; use managed Redis in production and tune limits after load
+  testing. API key rotation/overlap workflows and per-key usage reporting are not implemented yet.

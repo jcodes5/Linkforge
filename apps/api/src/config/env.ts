@@ -9,6 +9,8 @@ const booleanString = (defaultValue: 'true' | 'false') =>
 const optionalSecret = (minimumLength: number) =>
   z.string().min(minimumLength, `must be at least ${minimumLength} characters`).optional();
 
+const portSchema = z.coerce.number().int().positive().max(65535);
+
 const isValidEmailFrom = (value: string) => {
   for (const character of value) {
     const codePoint = character.codePointAt(0) ?? 0;
@@ -39,7 +41,8 @@ const emailFromSchema = z
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-    API_PORT: z.coerce.number().int().positive().default(4000),
+    API_PORT: portSchema.optional(),
+    PORT: portSchema.optional(),
     DATABASE_URL: z.url(),
     REDIS_URL: z.url(),
     WEB_ORIGIN: z.url().default('http://localhost:3000'),
@@ -61,6 +64,7 @@ const envSchema = z
     RATE_LIMIT_ENABLED: booleanString('true'),
     RATE_LIMIT_AUTH_PER_MINUTE: z.coerce.number().int().positive().max(10000).default(60),
     RATE_LIMIT_API_PER_MINUTE: z.coerce.number().int().positive().max(100000).default(300),
+    RATE_LIMIT_API_KEY_PER_MINUTE: z.coerce.number().int().positive().max(100000).default(120),
     RATE_LIMIT_REDIRECT_PER_MINUTE: z.coerce.number().int().positive().max(100000).default(1200),
     RATE_LIMIT_LINK_CREATE_PER_MINUTE: z.coerce.number().int().positive().max(1000).default(30),
     RATE_LIMIT_ABUSE_PER_10_MINUTES: z.coerce.number().int().positive().max(1000).default(10),
@@ -111,7 +115,11 @@ const envSchema = z
         message: 'must be resend when NODE_ENV is production',
       });
     }
-  });
+  })
+  .transform((env) => ({
+    ...env,
+    API_PORT: env.API_PORT ?? env.PORT ?? 4000,
+  }));
 
 export type ApiEnv = z.infer<typeof envSchema>;
 

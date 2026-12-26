@@ -1,3 +1,4 @@
+export { API_KEY_SCOPES, isApiKeyScope, type ApiKeyScope } from './api-keys';
 export {
   LINK_LIST_STATES,
   LINK_STATUSES,

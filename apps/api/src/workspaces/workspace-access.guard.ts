@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
   type CanActivate,
@@ -7,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { z } from 'zod';
-import type { WorkspacePermission } from '@linkforge/shared';
+import { isApiKeyScope, type WorkspacePermission } from '@linkforge/shared';
 import type { AuthenticatedRequest } from '../auth/auth.types';
 import { WorkspaceAccessService } from './workspace-access.service';
 import { WORKSPACE_PERMISSION_KEY } from './workspace-permission.decorator';
@@ -24,7 +25,7 @@ export class WorkspaceAccessGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
 
-    if (!request.authContext) {
+    if (!request.authContext && !request.apiKeyContext) {
       throw new UnauthorizedException({
         code: 'UNAUTHENTICATED',
         message: 'Sign in to continue',
@@ -43,15 +44,50 @@ export class WorkspaceAccessGuard implements CanActivate {
       });
     }
 
-    const workspaceContext = await this.access.getWorkspaceContext(
-      request.authContext.user.id,
-      rawWorkspaceId,
-    );
     const requiredPermission =
       this.reflector.getAllAndOverride<WorkspacePermission>(WORKSPACE_PERMISSION_KEY, [
         context.getHandler(),
         context.getClass(),
       ]) ?? 'workspace:read';
+
+    if (request.apiKeyContext) {
+      if (request.apiKeyContext.workspaceId !== rawWorkspaceId) {
+        throw new ForbiddenException({
+          code: 'API_KEY_WORKSPACE_MISMATCH',
+          message: 'This API key belongs to a different workspace',
+        });
+      }
+
+      if (
+        !isApiKeyScope(requiredPermission) ||
+        !request.apiKeyContext.scopes.includes(requiredPermission)
+      ) {
+        throw new ForbiddenException({
+          code: 'INSUFFICIENT_API_KEY_SCOPE',
+          message: 'This API key does not have permission for this action',
+          details: { requiredScope: requiredPermission },
+        });
+      }
+
+      request.workspaceContext = {
+        workspaceId: request.apiKeyContext.workspaceId,
+        role: null,
+      };
+
+      return true;
+    }
+
+    if (!request.authContext) {
+      throw new UnauthorizedException({
+        code: 'UNAUTHENTICATED',
+        message: 'Sign in to continue',
+      });
+    }
+
+    const workspaceContext = await this.access.getWorkspaceContext(
+      request.authContext.user.id,
+      rawWorkspaceId,
+    );
 
     this.access.assertPermission(workspaceContext, requiredPermission);
     request.workspaceContext = workspaceContext;

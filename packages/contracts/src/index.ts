@@ -1,4 +1,19 @@
 export {
+  API_KEY_STATUSES,
+  apiKeyCreatedSchema,
+  apiKeySchema,
+  apiKeyScopeSchema,
+  apiKeyStatusSchema,
+  createApiKeySchema,
+  revokeApiKeyResultSchema,
+  type ApiKey,
+  type ApiKeyCreated,
+  type ApiKeyStatus,
+  type CreateApiKeyInput,
+  type RevokeApiKeyResult,
+} from './api-keys';
+export { API_KEY_SCOPES, isApiKeyScope, type ApiKeyScope } from '@linkforge/shared';
+export {
   ANALYTICS_RANGE_DAYS,
   CLICK_EVENT_JOB_NAME,
   CLICK_EVENTS_QUEUE_NAME,

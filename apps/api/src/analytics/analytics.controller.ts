@@ -13,6 +13,7 @@ import {
   type WorkspaceAnalytics,
 } from '@linkforge/contracts';
 import { z } from 'zod';
+import { ApiKeyAuthGuard } from '../api-keys/api-key-auth.guard';
 import { SessionGuard } from '../auth/session.guard';
 import type { WorkspaceContext } from '../auth/auth.types';
 import { CurrentWorkspace } from '../workspaces/current-workspace.decorator';
@@ -36,7 +37,7 @@ function requireLinkId(value: string): string {
 @ApiTags('analytics')
 @ApiCookieAuth('better-auth.session_token')
 @Controller('workspaces/:workspaceId/analytics')
-@UseGuards(SessionGuard, WorkspaceAccessGuard)
+@UseGuards(ApiKeyAuthGuard, SessionGuard, WorkspaceAccessGuard)
 export class AnalyticsController {
   constructor(private readonly analytics: AnalyticsService) {}
 

@@ -171,6 +171,21 @@ async function main() {
     );
   });
 
+  await check('API key authentication rejects invalid bearer tokens', async () => {
+    const invalidKey = 'lf_live_invalid-smoke-key';
+    const response = await request(
+      `${options.api}/v1/workspaces/00000000-0000-4000-8000-000000000000/links`,
+      {
+        headers: { authorization: `Bearer ${invalidKey}` },
+      },
+    );
+    const body = await response.json();
+
+    assert(response.status === 401, `expected 401, received ${response.status}`);
+    assert(body.error?.code === 'INVALID_API_KEY', 'unexpected invalid API key error code');
+    assert(!JSON.stringify(body).includes(invalidKey), 'API key error leaked the raw key');
+  });
+
   await check('unknown short links return safe not-found headers', async () => {
     const response = await request(`${options.api}/r/security-smoke-missing`);
     const body = await response.text();

@@ -94,8 +94,19 @@ Production logs never include action URLs, invitation tokens, API keys, recipien
 
 Resend account provisioning, SPF/DKIM/DMARC authentication for the sending domain, approved sender/reply-to inboxes, secret storage/rotation, and deliverability monitoring remain operational launch requirements.
 
+## ADR-017: Workspace API keys are scoped, hashed bearer secrets limited to product APIs
+
+Workspace owners and admins with `api-keys:manage` manage keys through session-only endpoints and the `/dashboard/api-keys` page. API keys do not introduce a new authentication provider or a user-in-the-loop session. They are bearer credentials accepted only by the workspace links and analytics routes; all management routes (including API key listing, creation, and revocation) continue to require a verified Better Auth session and workspace role permission.
+
+Keys use the format `lf_live_<12-character base64url lookup>.<43-character base64url secret>`. The lookup component is derived from 9 random bytes and stored as `key_prefix` for indexed lookup; the secret component contains 32 random bytes, giving 256 bits of entropy. Only a lowercase SHA-256 hex digest of the full raw key is stored in `key_hash`; comparison uses a length-checked constant-time equality function. The raw key is returned only in the create response and the dashboard creation panel once, and must never be stored in audit metadata, logs, error details, or database plaintext. The existing `api_keys` schema already supplied prefix/hash uniqueness, workspace indexing, and name/expiry/revocation checks, so this slice required no migration.
+
+The grantable scopes are the API-relevant product permissions: `links:read`, `links:create`, `links:update`, `links:delete`, and `analytics:read`. Non-product permissions such as `workspace:read`, `workspace:update`, `members:manage`, `audit:read`, and `api-keys:manage` are not grantable to keys. `ApiKeyAuthGuard` runs before session and workspace guards on supported routes, validates the Bearer token, enforces the per-key rate limit, and attaches an API-key principal. `WorkspaceAccessGuard` then requires the path workspace to equal the key's workspace and the resolved route permission to be present in the key's scopes. API-key requests receive a workspace context with a null role so role-specific session code stays separate. Link creation records `created_by_user_id = NULL`, link audit events record `actorUserId = NULL` with `metadata.actorType = "api_key"` and the key ID, and `api_key.created`/`api_key.revoked` audit events are written without raw secrets.
+
+Expiration is optional and must be in the future; status is derived as `revoked`, `expired`, or `active`. Revocation is immediate and idempotent, scoped to the owning workspace, and returns `404 API_KEY_NOT_FOUND` for unknown or foreign key IDs. Authentication failures intentionally return the same `401 INVALID_API_KEY` for malformed, unknown, mismatched-hash, expired, and revoked keys. Valid requests update `last_used_at` best-effort at most once per 60 seconds to avoid a write on every authenticated request. Per-key rate limiting uses a dedicated fixed-window policy (`RATE_LIMIT_API_KEY_PER_MINUTE`, default 120 per minute) in addition to the global IP API limit; link creation also uses the per-key throttle. API-key rotation workflows, per-key usage analytics, and key caching are deferred.
+
 ## Deferred decisions for later phases
 
+- API key rotation/overlap workflows and per-key usage reporting.
 - Email template localization/branding, bounce/complaint webhooks, and automatic delivery retries.
 - Workspace ownership transfer workflow.
 - Privacy-preserving analytics fingerprint, daily salt rotation, event partitioning, and retention period.

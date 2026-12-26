@@ -25,6 +25,15 @@ describe('validateEnv email configuration', () => {
     expect(env.EMAIL_FROM).toBeUndefined();
   });
 
+  it('bounds the per-key API rate limit with a secure default', () => {
+    const env = validateEnv(baseEnv);
+
+    expect(env.RATE_LIMIT_API_KEY_PER_MINUTE).toBe(120);
+    expect(() => validateEnv({ ...baseEnv, RATE_LIMIT_API_KEY_PER_MINUTE: '0' })).toThrow(
+      /RATE_LIMIT_API_KEY_PER_MINUTE/,
+    );
+  });
+
   it('accepts Resend configuration in non-production environments', () => {
     const env = validateEnv({
       ...baseEnv,
@@ -129,5 +138,26 @@ describe('validateEnv email configuration', () => {
         EMAIL_DELIVERY_TIMEOUT_MS: '500',
       }),
     ).toThrow(/EMAIL_DELIVERY_TIMEOUT_MS/);
+  });
+});
+
+describe('validateEnv API port configuration', () => {
+  it('defaults API_PORT to 4000 when neither API_PORT nor PORT is set', () => {
+    expect(validateEnv(baseEnv).API_PORT).toBe(4000);
+  });
+
+  it('uses PORT as a fallback when API_PORT is omitted', () => {
+    expect(validateEnv({ ...baseEnv, PORT: '10000' }).API_PORT).toBe(10000);
+  });
+
+  it('prefers an explicit API_PORT over PORT', () => {
+    expect(validateEnv({ ...baseEnv, API_PORT: '4001', PORT: '10000' }).API_PORT).toBe(4001);
+  });
+
+  it.each([
+    ['PORT', { ...baseEnv, PORT: '0' }, /PORT/],
+    ['API_PORT', { ...baseEnv, API_PORT: 'not-a-port' }, /API_PORT/],
+  ] as const)('rejects an invalid %s value', (_name, env, pattern) => {
+    expect(() => validateEnv(env)).toThrow(pattern);
   });
 });

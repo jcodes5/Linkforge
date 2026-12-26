@@ -16,13 +16,18 @@ export class LinkCreationThrottleGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    const identifier = request.authContext
+      ? request.authContext.user.id
+      : request.apiKeyContext
+        ? `api_key:${request.apiKeyContext.id}`
+        : null;
 
-    if (!request.authContext) {
+    if (!identifier) {
       return true;
     }
 
     const response = context.switchToHttp().getResponse<Response>();
-    const decision = await this.rateLimit.consume('linkCreate', request.authContext.user.id);
+    const decision = await this.rateLimit.consume('linkCreate', identifier);
 
     applyRateLimitHeaders(response, decision);
 

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AbuseModule } from './abuse/abuse.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { ApiKeysModule } from './api-keys/api-keys.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { validateEnv } from './config/env';
@@ -27,6 +28,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     DatabaseModule,
     AuthModule,
     WorkspacesModule,
+    ApiKeysModule,
     AuditModule,
     AbuseModule,
     AnalyticsModule,

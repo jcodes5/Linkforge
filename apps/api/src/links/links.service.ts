@@ -163,7 +163,11 @@ export class LinksService {
     return this.toSummary(row, new Date());
   }
 
-  async create(workspaceId: string, userId: string, input: CreateLinkInput): Promise<LinkSummary> {
+  async create(
+    workspaceId: string,
+    userId: string | null,
+    input: CreateLinkInput,
+  ): Promise<LinkSummary> {
     const domain = await this.getPlatformDomain();
     const expiresAt = this.parseExpiry(input.expiresAt);
 

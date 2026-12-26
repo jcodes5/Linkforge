@@ -21,7 +21,7 @@ import type {
   WorkspaceInvitationRevocationResult,
 } from '@linkforge/contracts';
 import type { WorkspaceRole } from '@linkforge/shared';
-import type { AuthenticatedUser, WorkspaceContext } from '../auth/auth.types';
+import type { AuthenticatedUser, RoleWorkspaceContext } from '../auth/auth.types';
 import { EmailService } from '../auth/email.service';
 import { hasPostgresErrorCode } from '../common/postgres-errors';
 import { DatabaseService } from '../database/database.service';
@@ -119,7 +119,7 @@ export class WorkspaceMembersService {
 
   async createInvitation(
     actor: AuthenticatedUser,
-    workspace: WorkspaceContext,
+    workspace: RoleWorkspaceContext,
     input: CreateWorkspaceInvitationInput,
   ): Promise<WorkspaceInvitationCreated> {
     if (!canAssignWorkspaceRole(workspace.role, input.role)) {
@@ -535,7 +535,7 @@ export class WorkspaceMembersService {
 
   async updateMemberRole(
     actor: AuthenticatedUser,
-    workspace: WorkspaceContext,
+    workspace: RoleWorkspaceContext,
     targetUserId: string,
     input: UpdateWorkspaceMemberInput,
   ): Promise<WorkspaceMember> {
@@ -623,7 +623,7 @@ export class WorkspaceMembersService {
 
   async removeMember(
     actor: AuthenticatedUser,
-    workspace: WorkspaceContext,
+    workspace: RoleWorkspaceContext,
     targetUserId: string,
   ): Promise<WorkspaceMemberRemovalResult> {
     if (actor.id === targetUserId) {

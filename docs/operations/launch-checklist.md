@@ -28,9 +28,9 @@ Record the environment, date, and approver for each checked item in the deployme
 - [ ] `NEXT_PUBLIC_SUPPORT_EMAIL` points to a monitored support/privacy inbox; no
       `support@linkforge.example` placeholder remains.
 - [ ] Rate-limit values are reviewed for expected traffic (`RATE_LIMIT_AUTH_PER_MINUTE=60`,
-      `RATE_LIMIT_API_PER_MINUTE=300`, `RATE_LIMIT_REDIRECT_PER_MINUTE=1200`,
-      `RATE_LIMIT_LINK_CREATE_PER_MINUTE=30`, `RATE_LIMIT_ABUSE_PER_10_MINUTES=10`,
-      `RATE_LIMIT_INVITE_PER_10_MINUTES=20` by default).
+      `RATE_LIMIT_API_PER_MINUTE=300`, `RATE_LIMIT_API_KEY_PER_MINUTE=120`,
+      `RATE_LIMIT_REDIRECT_PER_MINUTE=1200`, `RATE_LIMIT_LINK_CREATE_PER_MINUTE=30`,
+      `RATE_LIMIT_ABUSE_PER_10_MINUTES=10`, `RATE_LIMIT_INVITE_PER_10_MINUTES=20` by default).
 
 ## 2. Platform and data
 
@@ -119,7 +119,32 @@ Record the environment, date, and approver for each checked item in the deployme
       `workspace_member.removed` audit events are visible to owners/admins and contain no
       invitation tokens or raw secrets.
 
-## 6. Monitoring, logging, and alerts
+## 6. API keys
+
+- [ ] Owners/admins with `api-keys:manage` can create, list, and revoke keys at
+      `/dashboard/api-keys`; editors and viewers receive `403 WORKSPACE_FORBIDDEN` on key
+      management endpoints and do not see the API keys navigation item.
+- [ ] API key management endpoints require a verified session and cannot be called with an API key
+      Bearer token. Raw keys use `lf_live_<12-char lookup>.<43-char secret>`, are returned only once
+      at creation, and PostgreSQL stores only the lookup prefix plus a 64-character SHA-256 hash.
+      List responses, audit events, request logs, and production logs never contain raw key values.
+- [ ] Keys can be granted only `links:read`, `links:create`, `links:update`, `links:delete`, and
+      `analytics:read`. Bearer calls to links/analytics succeed only in the key's own workspace with
+      the matching scope; other workspaces return `403 API_KEY_WORKSPACE_MISMATCH`, missing scopes
+      return `403 INSUFFICIENT_API_KEY_SCOPE`, and unsupported routes still require a session.
+- [ ] Past expiry values are rejected; expired, revoked, malformed, unknown, or mismatched-hash keys
+      return `401 INVALID_API_KEY`. Revocation is immediate and idempotent, including across repeated
+      delete calls, and `last_used_at` updates are throttled to at most once per 60 seconds.
+- [ ] API-key requests enforce the per-key `RATE_LIMIT_API_KEY_PER_MINUTE` limit (default 120) with
+      `RateLimit-*` and `Retry-After` headers, and link creation enforces the per-key link-creation
+      throttle. Keys are rejected with `401` when expired or revoked rather than falling back to a
+      session.
+- [ ] Links created with an API key have `createdByUserId: null`; link audit events have
+      `actorUserId: null`, `metadata.actorType: "api_key"`, and `metadata.apiKeyId`, and
+      `api_key.created` / `api_key.revoked` audit events are visible to owners/admins without raw
+      secrets.
+
+## 7. Monitoring, logging, and alerts
 
 - [ ] The metrics scraper is configured with the bearer token, and dashboards/alerts from
       [monitoring-and-alerting.md](monitoring-and-alerting.md) are enabled.
@@ -135,25 +160,27 @@ Record the environment, date, and approver for each checked item in the deployme
 - [ ] A 429 rate-limit check has been observed with a deliberately low threshold on staging and the
       threshold restored afterward.
 
-## 7. Backup and restore drill
+## 8. Backup and restore drill
 
 - [ ] `node --env-file=.env infrastructure/scripts/backup.mjs --out <dir>` produces a non-empty custom
       dump plus `.sha256` checksum, stored encrypted off-host.
 - [ ] Restore the backup into an isolated staging database with
       `RESTORE_DATABASE_URL=... node infrastructure/scripts/restore.mjs --file <dump> --confirm`.
 - [ ] After restore, `pnpm db:check`, `/v1/health/ready`, redirects, workspace/member counts,
-      invitation statuses, analytics totals, audit events, and recent abuse reports are verified.
+      invitation statuses, API key prefixes/statuses, analytics totals, audit events, and recent
+      abuse reports are verified.
 - [ ] Restore time is recorded against the target recovery time objective in
       [backup-and-restore.md](backup-and-restore.md).
 - [ ] Backup failure and retention alerts are configured.
 
-## 8. Rollout and rollback
+## 9. Rollout and rollback
 
 - [ ] Deploy API/worker/web from a tagged commit with migration compatibility reviewed.
 - [ ] Smoke checks pass after rollout: sign-in, transactional email delivery (verification,
       password reset, invitation), link creation, redirect, analytics (allow worker processing
-      time), workspace invitation/acceptance and member management, abuse report
-      submission/moderation, and audit log visibility.
+      time), workspace invitation/acceptance and member management, API key creation, Bearer access
+      to links/analytics, key revocation rejection, abuse report submission/moderation, and audit
+      log visibility.
 - [ ] Rollback path is documented: deploy the previous application image/tag; database migrations are
       forward-only unless a tested down migration exists. Restore from backup only as a last resort.
 - [ ] Incident contacts, secret rotation owner, and customer/abuse communication owner are listed in

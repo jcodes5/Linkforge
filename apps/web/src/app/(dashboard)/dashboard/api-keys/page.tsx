@@ -1,0 +1,487 @@
+'use client';
+
+import {
+  API_KEY_SCOPES,
+  createApiKeySchema,
+  hasWorkspacePermission,
+  type ApiKey,
+  type ApiKeyCreated,
+  type ApiKeyScope,
+  type ApiKeyStatus,
+} from '@linkforge/contracts';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import {
+  useCreateWorkspaceApiKey,
+  useRevokeWorkspaceApiKey,
+  useWorkspaceApiKeys,
+} from '@/features/api-keys/queries';
+import { formatDateTime } from '@/features/links/format';
+import { useActiveWorkspace } from '@/features/workspaces/queries';
+import { API_BASE_URL, ApiClientError } from '@/lib/api-client';
+import { copyText } from '@/lib/clipboard';
+
+type ExpiryOption = '30' | '90' | '365' | 'never';
+
+const SCOPE_OPTIONS: Record<ApiKeyScope, { label: string; description: string }> = {
+  'links:read': {
+    label: 'Read links',
+    description: 'List and view links and their settings.',
+  },
+  'links:create': {
+    label: 'Create links',
+    description: 'Create new short links in this workspace.',
+  },
+  'links:update': {
+    label: 'Update links',
+    description: 'Edit destinations, titles, state and other link settings.',
+  },
+  'links:delete': {
+    label: 'Delete links',
+    description: 'Soft-delete links in this workspace.',
+  },
+  'analytics:read': {
+    label: 'Read analytics',
+    description: 'View workspace and link click analytics.',
+  },
+};
+
+const EXPIRY_OPTIONS: { value: ExpiryOption; label: string }[] = [
+  { value: '30', label: '30 days' },
+  { value: '90', label: '90 days' },
+  { value: '365', label: '1 year' },
+  { value: 'never', label: 'No expiry' },
+];
+
+const STATUS_LABELS: Record<ApiKeyStatus, string> = {
+  active: 'Active',
+  expired: 'Expired',
+  revoked: 'Revoked',
+};
+
+function expiryToIso(option: ExpiryOption): string | null {
+  if (option === 'never') {
+    return null;
+  }
+
+  return new Date(Date.now() + Number(option) * 24 * 60 * 60 * 1000).toISOString();
+}
+
+function statusTone(status: ApiKeyStatus): 'success' | 'warning' | 'neutral' {
+  if (status === 'active') {
+    return 'success';
+  }
+
+  if (status === 'expired') {
+    return 'warning';
+  }
+
+  return 'neutral';
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof ApiClientError
+    ? error.message
+    : 'The request could not be completed. Refresh and try again.';
+}
+
+export default function ApiKeysPage() {
+  const workspaceQuery = useActiveWorkspace();
+  const workspace = workspaceQuery.workspace;
+  const canManage = workspace ? hasWorkspacePermission(workspace.role, 'api-keys:manage') : false;
+  const apiKeysQuery = useWorkspaceApiKeys(workspace?.id, canManage);
+  const createApiKey = useCreateWorkspaceApiKey(workspace?.id);
+  const revokeApiKey = useRevokeWorkspaceApiKey(workspace?.id);
+
+  const [name, setName] = useState('');
+  const [selectedScopes, setSelectedScopes] = useState<ApiKeyScope[]>(['links:read']);
+  const [expiry, setExpiry] = useState<ExpiryOption>('90');
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [createdKey, setCreatedKey] = useState<ApiKeyCreated | null>(null);
+  const [copiedKey, setCopiedKey] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [busyKeyId, setBusyKeyId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setName('');
+    setSelectedScopes(['links:read']);
+    setExpiry('90');
+    setCreateError(null);
+    setCreatedKey(null);
+    setCopiedKey(false);
+    setActionError(null);
+    setBusyKeyId(null);
+  }, [workspace?.id]);
+
+  const apiKeys = apiKeysQuery.data ?? [];
+
+  function toggleScope(scope: ApiKeyScope) {
+    setSelectedScopes((current) =>
+      current.includes(scope)
+        ? current.filter((item) => item !== scope)
+        : API_KEY_SCOPES.filter((item) => item === scope || current.includes(item)),
+    );
+  }
+
+  function handleCreate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setCreateError(null);
+    setActionError(null);
+
+    const parsed = createApiKeySchema.safeParse({
+      name,
+      scopes: selectedScopes,
+      expiresAt: expiryToIso(expiry),
+    });
+
+    if (!parsed.success) {
+      setCreateError(parsed.error.issues[0]?.message ?? 'Check the API key details and try again.');
+      return;
+    }
+
+    createApiKey.mutate(parsed.data, {
+      onSuccess: (created) => {
+        setCreatedKey(created);
+        setCopiedKey(false);
+        setName('');
+        setSelectedScopes(['links:read']);
+        setExpiry('90');
+      },
+      onError: (error) => {
+        setCreateError(errorMessage(error));
+      },
+    });
+  }
+
+  async function handleCopyKey(created: ApiKeyCreated) {
+    try {
+      await copyText(created.key);
+      setCopiedKey(true);
+      setActionError(null);
+      window.setTimeout(() => setCopiedKey(false), 2000);
+    } catch {
+      setActionError('Could not copy the API key. Select and copy it manually.');
+    }
+  }
+
+  function handleRevoke(apiKey: ApiKey) {
+    const confirmed = window.confirm(
+      `Revoke the API key "${apiKey.name}"? Requests using this key will fail immediately.`,
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setActionError(null);
+    setBusyKeyId(apiKey.id);
+    revokeApiKey.mutate(apiKey.id, {
+      onError: (error) => setActionError(errorMessage(error)),
+      onSettled: () => setBusyKeyId(null),
+    });
+  }
+
+  if (workspaceQuery.isPending) {
+    return (
+      <div className="space-y-4">
+        <div className="h-9 w-56 animate-pulse rounded-lg bg-line" />
+        <div className="h-40 animate-pulse rounded-xl bg-line/70" />
+      </div>
+    );
+  }
+
+  if (workspaceQuery.error || !workspace) {
+    return <Alert tone="error">{errorMessage(workspaceQuery.error)}</Alert>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <section>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Developers</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">API keys</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
+          Create scoped keys to call the {workspace.name} links and analytics APIs from scripts and
+          integrations. Keys are bound to this workspace and only allow the scopes you select.
+        </p>
+      </section>
+
+      {!canManage ? (
+        <Alert tone="info">
+          Only workspace owners and admins can manage API keys. Your current role is{' '}
+          {workspace.role}.
+        </Alert>
+      ) : (
+        <>
+          {actionError ? <Alert tone="error">{actionError}</Alert> : null}
+
+          <section className="rounded-xl border border-line bg-panel p-5 sm:p-6">
+            <div>
+              <h2 className="text-lg font-semibold tracking-tight">Create an API key</h2>
+              <p className="mt-1 text-sm leading-6 text-muted">
+                The secret is shown once at creation. Store it in your secret manager, never in
+                source control, and grant only the scopes the integration needs.
+              </p>
+            </div>
+
+            <form className="mt-5 space-y-5" onSubmit={handleCreate}>
+              <div className="grid gap-4 md:grid-cols-[1fr_190px] md:items-start">
+                <Field
+                  label="API key name"
+                  htmlFor="api-key-name"
+                  hint="Used only to identify this key in the dashboard."
+                >
+                  <Input
+                    id="api-key-name"
+                    name="name"
+                    autoComplete="off"
+                    placeholder="CI deployment script"
+                    required
+                    maxLength={100}
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                  />
+                </Field>
+
+                <Field
+                  label="Expiration"
+                  htmlFor="api-key-expiry"
+                  hint="Expired keys are rejected automatically."
+                >
+                  <Select
+                    id="api-key-expiry"
+                    name="expiry"
+                    value={expiry}
+                    onChange={(event) => setExpiry(event.target.value as ExpiryOption)}
+                  >
+                    {EXPIRY_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </div>
+
+              <fieldset>
+                <legend className="text-sm font-medium text-ink">Scopes</legend>
+                <p className="mt-1 text-xs leading-5 text-muted">
+                  Selected scopes control which actions requests made with this key can perform.
+                </p>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {API_KEY_SCOPES.map((scope) => {
+                    const option = SCOPE_OPTIONS[scope];
+                    const checked = selectedScopes.includes(scope);
+
+                    return (
+                      <label
+                        key={scope}
+                        className="flex cursor-pointer gap-3 rounded-lg border border-line bg-canvas/50 p-3 transition hover:border-ink/20"
+                      >
+                        <input
+                          type="checkbox"
+                          name="scopes"
+                          value={scope}
+                          checked={checked}
+                          onChange={() => toggleScope(scope)}
+                          className="mt-0.5 h-4 w-4 rounded border-line accent-accent"
+                        />
+                        <span>
+                          <span className="block text-sm font-medium text-ink">
+                            {option.label}{' '}
+                            <code className="font-mono text-xs font-normal text-muted">
+                              {scope}
+                            </code>
+                          </span>
+                          <span className="mt-0.5 block text-xs leading-5 text-muted">
+                            {option.description}
+                          </span>
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              {createError ? <Alert tone="error">{createError}</Alert> : null}
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Button type="submit" disabled={createApiKey.isPending}>
+                  {createApiKey.isPending ? 'Creating...' : 'Create API key'}
+                </Button>
+                <p className="text-xs text-muted">
+                  {selectedScopes.length} scope{selectedScopes.length === 1 ? '' : 's'} selected
+                </p>
+              </div>
+            </form>
+
+            {createdKey ? (
+              <div className="mt-5 rounded-lg border border-success/25 bg-success/5 p-4">
+                <p className="text-sm font-semibold text-success">
+                  API key created: {createdKey.apiKey.name}
+                </p>
+                <p className="mt-1 text-sm leading-6 text-muted">
+                  Copy this key now. For security, it will not be shown again after you leave or
+                  refresh this page.
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <code className="min-w-0 flex-1 break-all rounded-md border border-line bg-panel px-3 py-2 font-mono text-xs text-ink">
+                    {createdKey.key}
+                  </code>
+                  <Button
+                    variant="secondary"
+                    className="px-3 py-1.5 text-xs"
+                    onClick={() => handleCopyKey(createdKey)}
+                  >
+                    {copiedKey ? 'Copied' : 'Copy key'}
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+          </section>
+
+          <section className="overflow-hidden rounded-xl border border-line bg-panel">
+            <div className="border-b border-line px-4 py-3 sm:px-6">
+              <h2 className="text-base font-semibold tracking-tight">Workspace API keys</h2>
+              <p className="mt-0.5 text-sm text-muted">
+                {apiKeys.length} key{apiKeys.length === 1 ? '' : 's'} for {workspace.name}
+              </p>
+            </div>
+
+            {apiKeysQuery.isPending ? (
+              <div className="space-y-3 p-4 sm:p-6">
+                {[0, 1, 2].map((row) => (
+                  <div key={row} className="h-14 animate-pulse rounded-lg bg-line/60" />
+                ))}
+              </div>
+            ) : apiKeysQuery.error ? (
+              <div className="p-4 sm:p-6">
+                <Alert tone="error">{errorMessage(apiKeysQuery.error)}</Alert>
+              </div>
+            ) : apiKeys.length === 0 ? (
+              <p className="px-6 py-10 text-center text-sm text-muted">
+                No API keys have been created for this workspace.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[900px] text-left text-sm">
+                  <thead className="bg-canvas text-xs uppercase tracking-[0.12em] text-muted">
+                    <tr>
+                      <th className="px-4 py-3 font-semibold sm:px-6">Key</th>
+                      <th className="px-4 py-3 font-semibold">Scopes</th>
+                      <th className="px-4 py-3 font-semibold">Status</th>
+                      <th className="px-4 py-3 font-semibold">Last used</th>
+                      <th className="px-4 py-3 font-semibold">Expires</th>
+                      <th className="px-4 py-3 text-right font-semibold sm:px-6">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {apiKeys.map((apiKey) => {
+                      const busy = busyKeyId === apiKey.id;
+
+                      return (
+                        <tr key={apiKey.id} className="align-top">
+                          <td className="px-4 py-4 sm:px-6">
+                            <p className="font-medium text-ink">{apiKey.name}</p>
+                            <code className="mt-1 block font-mono text-xs text-muted">
+                              {apiKey.keyPrefix}...
+                            </code>
+                            <p className="mt-1 text-xs leading-5 text-muted">
+                              Created {formatDateTime(apiKey.createdAt)}
+                              {apiKey.createdBy ? ` by ${apiKey.createdBy.name}` : ''}
+                            </p>
+                          </td>
+                          <td className="px-4 py-4">
+                            <div className="flex max-w-56 flex-wrap gap-1.5">
+                              {apiKey.scopes.map((scope) => (
+                                <Badge key={scope} tone="neutral" className="font-mono">
+                                  {scope}
+                                </Badge>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="px-4 py-4">
+                            <Badge tone={statusTone(apiKey.status)}>
+                              {STATUS_LABELS[apiKey.status]}
+                            </Badge>
+                            {apiKey.status === 'revoked' && apiKey.revokedAt ? (
+                              <p className="mt-1 text-xs text-muted">
+                                {formatDateTime(apiKey.revokedAt)}
+                              </p>
+                            ) : null}
+                          </td>
+                          <td className="px-4 py-4 text-muted">
+                            {apiKey.lastUsedAt ? formatDateTime(apiKey.lastUsedAt) : 'Never'}
+                          </td>
+                          <td className="px-4 py-4 text-muted">
+                            {apiKey.expiresAt ? formatDateTime(apiKey.expiresAt) : 'No expiry'}
+                          </td>
+                          <td className="px-4 py-4 text-right sm:px-6">
+                            {apiKey.status === 'active' ? (
+                              <Button
+                                variant="danger"
+                                className="px-3 py-1.5 text-xs"
+                                disabled={busy}
+                                onClick={() => handleRevoke(apiKey)}
+                              >
+                                {busy ? 'Revoking...' : 'Revoke'}
+                              </Button>
+                            ) : (
+                              <span className="text-xs text-muted">No actions</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section className="rounded-xl border border-line bg-panel p-5 sm:p-6">
+            <div>
+              <h2 className="text-lg font-semibold tracking-tight">Quick start</h2>
+              <p className="mt-1 text-sm leading-6 text-muted">
+                Send the key as a Bearer token to the links or analytics endpoints for this
+                workspace. Requests with a key from another workspace or without the required scope
+                are rejected.
+              </p>
+            </div>
+
+            <div className="mt-4 grid gap-3 text-xs text-muted sm:grid-cols-2">
+              <p className="rounded-lg border border-line bg-canvas/50 px-3 py-2">
+                API base URL:{' '}
+                <code className="break-all font-mono text-ink">{API_BASE_URL}/v1</code>
+              </p>
+              <p className="rounded-lg border border-line bg-canvas/50 px-3 py-2">
+                Workspace ID: <code className="break-all font-mono text-ink">{workspace.id}</code>
+              </p>
+            </div>
+
+            <pre className="mt-4 overflow-x-auto rounded-lg border border-line bg-canvas p-4 font-mono text-xs leading-6 text-ink">
+              {`curl -H "Authorization: Bearer $LINKFORGE_API_KEY" \\
+  "${API_BASE_URL}/v1/workspaces/${workspace.id}/links"`}
+            </pre>
+
+            <ul className="mt-4 space-y-2 text-sm leading-6 text-muted">
+              <li>API keys can call workspace links and analytics endpoints only.</li>
+              <li>
+                Managing links requires the matching create, update or delete scope; reads require
+                the matching read scope.
+              </li>
+              <li>
+                Revocation takes effect immediately. Dashboard-only actions such as members, billing
+                settings, audit logs and API key management still require a signed-in session.
+              </li>
+            </ul>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}

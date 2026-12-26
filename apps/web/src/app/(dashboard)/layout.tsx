@@ -52,6 +52,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const canManageMembers = activeWorkspace
     ? hasWorkspacePermission(activeWorkspace.role, 'members:manage')
     : false;
+  const canManageApiKeys = activeWorkspace
+    ? hasWorkspacePermission(activeWorkspace.role, 'api-keys:manage')
+    : false;
   const canReadAudit = activeWorkspace
     ? hasWorkspacePermission(activeWorkspace.role, 'audit:read')
     : false;
@@ -85,7 +88,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <Link href="/dashboard" className="text-lg font-semibold tracking-tight">
               LinkForge
             </Link>
-            <nav className="flex items-center gap-1 text-sm">
+            <nav className="flex flex-wrap items-center gap-1 text-sm">
               <Link
                 href="/dashboard"
                 aria-current={pathname === '/dashboard' ? 'page' : undefined}
@@ -108,6 +111,19 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               >
                 Links
               </Link>
+              {canManageApiKeys ? (
+                <Link
+                  href="/dashboard/api-keys"
+                  aria-current={pathname.startsWith('/dashboard/api-keys') ? 'page' : undefined}
+                  className={
+                    pathname.startsWith('/dashboard/api-keys')
+                      ? 'rounded-md bg-ink/5 px-2.5 py-1.5 font-medium text-ink'
+                      : 'rounded-md px-2.5 py-1.5 font-medium text-muted transition hover:bg-ink/5 hover:text-ink'
+                  }
+                >
+                  API keys
+                </Link>
+              ) : null}
               {canManageMembers ? (
                 <Link
                   href="/dashboard/members"

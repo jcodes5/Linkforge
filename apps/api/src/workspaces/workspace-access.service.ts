@@ -2,14 +2,14 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { and, eq } from 'drizzle-orm';
 import { workspaceMembers, workspaces } from '@linkforge/database';
 import { hasWorkspacePermission, type WorkspacePermission } from '@linkforge/shared';
-import type { WorkspaceContext } from '../auth/auth.types';
+import type { RoleWorkspaceContext } from '../auth/auth.types';
 import { DatabaseService } from '../database/database.service';
 
 @Injectable()
 export class WorkspaceAccessService {
   constructor(private readonly database: DatabaseService) {}
 
-  async getWorkspaceContext(userId: string, workspaceId: string): Promise<WorkspaceContext> {
+  async getWorkspaceContext(userId: string, workspaceId: string): Promise<RoleWorkspaceContext> {
     const rows = await this.database.db
       .select({
         workspaceId: workspaces.id,
@@ -37,7 +37,7 @@ export class WorkspaceAccessService {
     };
   }
 
-  assertPermission(context: WorkspaceContext, permission: WorkspacePermission): void {
+  assertPermission(context: RoleWorkspaceContext, permission: WorkspacePermission): void {
     if (!hasWorkspacePermission(context.role, permission)) {
       throw new ForbiddenException({
         code: 'WORKSPACE_FORBIDDEN',

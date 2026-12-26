@@ -36,7 +36,7 @@ import {
   type WorkspaceMemberRemovalResult,
 } from '@linkforge/contracts';
 import { AuditService } from '../audit/audit.service';
-import type { AuthenticatedUser, WorkspaceContext } from '../auth/auth.types';
+import type { AuthenticatedUser, RoleWorkspaceContext } from '../auth/auth.types';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { SessionGuard } from '../auth/session.guard';
 import { getClientIp } from '../common/client-ip';
@@ -87,7 +87,7 @@ export class WorkspaceMembersController {
   @ApiParam({ name: 'workspaceId', description: 'Workspace UUID' })
   @ApiOkResponse({ description: 'Pending invitations' })
   async listInvitations(
-    @CurrentWorkspace() workspace: WorkspaceContext,
+    @CurrentWorkspace() workspace: RoleWorkspaceContext,
   ): Promise<{ data: WorkspaceInvitation[] }> {
     return {
       data: await this.members.listInvitations(workspace.workspaceId),
@@ -104,7 +104,7 @@ export class WorkspaceMembersController {
   @ApiTooManyRequestsResponse({ description: 'Per-user invitation throttle reached' })
   async createInvitation(
     @CurrentUser() user: AuthenticatedUser,
-    @CurrentWorkspace() workspace: WorkspaceContext,
+    @CurrentWorkspace() workspace: RoleWorkspaceContext,
     @Body() body: unknown,
     @Req() request: Request,
   ): Promise<{ data: WorkspaceInvitationCreated }> {
@@ -136,7 +136,7 @@ export class WorkspaceMembersController {
   @ApiOkResponse({ description: 'Revoked invitation ID' })
   async revokeInvitation(
     @CurrentUser() user: AuthenticatedUser,
-    @CurrentWorkspace() workspace: WorkspaceContext,
+    @CurrentWorkspace() workspace: RoleWorkspaceContext,
     @Param('invitationId') rawInvitationId: string,
     @Req() request: Request,
   ): Promise<{ data: WorkspaceInvitationRevocationResult }> {
@@ -164,7 +164,7 @@ export class WorkspaceMembersController {
   @ApiOkResponse({ description: 'Updated workspace member' })
   async updateMember(
     @CurrentUser() user: AuthenticatedUser,
-    @CurrentWorkspace() workspace: WorkspaceContext,
+    @CurrentWorkspace() workspace: RoleWorkspaceContext,
     @Param('userId') rawUserId: string,
     @Body() body: unknown,
     @Req() request: Request,
@@ -197,7 +197,7 @@ export class WorkspaceMembersController {
   @ApiOkResponse({ description: 'Removed member user ID' })
   async removeMember(
     @CurrentUser() user: AuthenticatedUser,
-    @CurrentWorkspace() workspace: WorkspaceContext,
+    @CurrentWorkspace() workspace: RoleWorkspaceContext,
     @Param('userId') rawUserId: string,
     @Req() request: Request,
   ): Promise<{ data: WorkspaceMemberRemovalResult }> {

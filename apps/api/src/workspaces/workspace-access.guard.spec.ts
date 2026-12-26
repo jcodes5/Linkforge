@@ -1,4 +1,9 @@
-import { BadRequestException, UnauthorizedException, type ExecutionContext } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  UnauthorizedException,
+  type ExecutionContext,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import type { AuthenticatedRequest } from '../auth/auth.types';
@@ -66,5 +71,75 @@ describe('WorkspaceAccessGuard', () => {
     expect(getWorkspaceContext).toHaveBeenCalledWith('user-1', workspaceId);
     expect(assertPermission).toHaveBeenCalledWith(context, 'workspace:read');
     expect(request.workspaceContext).toEqual(context);
+  });
+
+  it('authorizes API keys for their own workspace and required scope', async () => {
+    const request = {
+      apiKeyContext: {
+        id: 'key-1',
+        workspaceId,
+        scopes: ['links:read'],
+      },
+      params: { workspaceId },
+    } as unknown as AuthenticatedRequest;
+
+    getAllAndOverride.mockReturnValue('links:read');
+
+    await expect(createGuard().canActivate(httpContext(request))).resolves.toBe(true);
+    expect(getWorkspaceContext).not.toHaveBeenCalled();
+    expect(assertPermission).not.toHaveBeenCalled();
+    expect(request.workspaceContext).toEqual({ workspaceId, role: null });
+  });
+
+  it('rejects API keys used against another workspace', async () => {
+    const otherWorkspaceId = '22222222-2222-4222-8222-222222222222';
+    const request = {
+      apiKeyContext: {
+        id: 'key-1',
+        workspaceId,
+        scopes: ['links:read'],
+      },
+      params: { workspaceId: otherWorkspaceId },
+    } as unknown as AuthenticatedRequest;
+
+    getAllAndOverride.mockReturnValue('links:read');
+
+    await expect(createGuard().canActivate(httpContext(request))).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+  });
+
+  it('rejects API keys missing the required scope', async () => {
+    const request = {
+      apiKeyContext: {
+        id: 'key-1',
+        workspaceId,
+        scopes: ['links:read'],
+      },
+      params: { workspaceId },
+    } as unknown as AuthenticatedRequest;
+
+    getAllAndOverride.mockReturnValue('links:create');
+
+    await expect(createGuard().canActivate(httpContext(request))).rejects.toMatchObject({
+      response: { code: 'INSUFFICIENT_API_KEY_SCOPE' },
+    });
+  });
+
+  it('does not grant API keys non-API permissions', async () => {
+    const request = {
+      apiKeyContext: {
+        id: 'key-1',
+        workspaceId,
+        scopes: ['links:read', 'analytics:read'],
+      },
+      params: { workspaceId },
+    } as unknown as AuthenticatedRequest;
+
+    getAllAndOverride.mockReturnValue('members:manage');
+
+    await expect(createGuard().canActivate(httpContext(request))).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
   });
 });
