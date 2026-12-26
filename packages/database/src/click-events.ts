@@ -1,8 +1,18 @@
 import { and, eq, isNull, sql } from 'drizzle-orm';
-import type { ClickEventJob } from '@linkforge/contracts';
-import { clickEvents, linkDailyStats, links, type Database } from '@linkforge/database';
+import type { Database } from './client';
+import { clickEvents, linkDailyStats, links } from './schema';
 
-export async function processClickEvent(database: Database, job: ClickEventJob): Promise<void> {
+export interface ClickEventInput {
+  eventId: string;
+  linkId: string;
+  workspaceId: string;
+  occurredAt: string;
+  referrerHost: string | null;
+  isBot: boolean;
+  incrementLinkCount: boolean;
+}
+
+export async function processClickEvent(database: Database, job: ClickEventInput): Promise<void> {
   const occurredAt = new Date(job.occurredAt);
   const statDate = occurredAt.toISOString().slice(0, 10);
 

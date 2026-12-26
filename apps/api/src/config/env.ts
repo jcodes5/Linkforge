@@ -88,6 +88,8 @@ const envSchema = z
     EMAIL_FROM: emailFromSchema.optional(),
     EMAIL_REPLY_TO: z.email().max(320).optional(),
     EMAIL_DELIVERY_TIMEOUT_MS: z.coerce.number().int().min(1000).max(30000).default(10000),
+    EMBEDDED_WORKER_ENABLED: booleanString('false'),
+    ANALYTICS_CLICK_CONCURRENCY: z.coerce.number().int().min(1).max(50).default(5),
   })
   .superRefine((env, context) => {
     if (env.EMAIL_PROVIDER === 'resend') {

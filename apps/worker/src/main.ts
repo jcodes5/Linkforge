@@ -8,8 +8,7 @@ import {
   clickEventJobSchema,
   type ClickEventJob,
 } from '@linkforge/contracts';
-import { createDatabaseClient } from '@linkforge/database';
-import { processClickEvent } from './click-processor';
+import { createDatabaseClient, processClickEvent } from '@linkforge/database';
 import { loadWorkerEnv } from './config/env';
 
 loadEnv({ path: path.resolve(process.cwd(), '../../.env'), quiet: true });

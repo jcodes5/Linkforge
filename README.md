@@ -14,7 +14,7 @@ Phases 1 through 7 (foundation through security and launch readiness) are implem
 - Link creation with generated or custom aliases, expiry and click limits, listing with search/state filters and cursor pagination, editing, pause/disable, and soft deletion
 - Permission-aware link list, create, and detail/edit dashboard pages
 - Public redirect resolution at `/r/:shortCode` with Redis cache, PostgreSQL fallback, status/expiry/click-limit enforcement, and cache invalidation
-- Asynchronous click ingestion through BullMQ, idempotent worker persistence, UTC daily aggregation, and unlimited-link click counts
+- Asynchronous click ingestion through BullMQ, idempotent worker persistence (standalone or embedded in the API process), UTC daily aggregation, and unlimited-link click counts
 - Analytics APIs and dashboard views for 7, 30, and 90-day workspace totals, daily series, top links, and per-link charts
 - Scoped workspace API keys managed at `/dashboard/api-keys`, with one-time secrets, SHA-256 hash storage, expiration, immediate revocation, per-key rate limits, last-used timestamps, audit events, and Bearer access to workspace links and analytics routes
 - Redis-backed rate limits for auth, API, redirects, abuse reports, per-key API traffic, per-user or per-key link creation, and per-user invitation creation, with security headers and configurable trusted-proxy handling
@@ -128,7 +128,7 @@ Link listing accepts `search`, `state` (`all`, `active`, `paused`, `disabled`, `
 
 Redirects resolve the request hostname and case-sensitive short code, cache active link metadata in Redis, and fall back to PostgreSQL when Redis is unavailable. Link updates and deletions invalidate the cache entry. Limited links are claimed with an atomic conditional update before redirecting; unlimited links avoid a synchronous database write and are counted asynchronously by the worker. Cache entries expire after `REDIRECT_CACHE_TTL_SECONDS` (default 60) as a second line of defense.
 
-Successful redirects publish a click job to BullMQ without blocking the response. The worker persists an idempotent `click_events` row, upserts `link_daily_stats`, and increments `links.click_count` for unlimited links only. Analytics endpoints accept `days=7|30|90`, aggregate by UTC day, and zero-fill missing dates. `GET /v1/workspaces/:workspaceId/analytics` also returns the top five links in the selected range.
+Successful redirects publish a click job to BullMQ without blocking the response. The click worker (either the standalone `apps/worker` process or the embedded worker enabled in the API) persists an idempotent `click_events` row, upserts `link_daily_stats`, and increments `links.click_count` for unlimited links only. Analytics endpoints accept `days=7|30|90`, aggregate by UTC day, and zero-fill missing dates. `GET /v1/workspaces/:workspaceId/analytics` also returns the top five links in the selected range.
 
 ## Security and operations
 
@@ -154,7 +154,7 @@ Restore requires an explicit `--file`, `--confirm`, and `RESTORE_DATABASE_URL`; 
 apps/
   api/          NestJS API (versioned REST, auth, workspaces, collaboration, API keys, links, redirects)
   web/          Next.js App Router frontend (auth, onboarding, collaboration, links, API keys, audit)
-  worker/       BullMQ click-event worker and daily aggregation
+  worker/       Standalone BullMQ click-event worker (optional when the API runs the embedded worker)
 packages/
   auth/         Better Auth configuration and schema integration
   config/       Shared TypeScript configuration presets
@@ -193,12 +193,24 @@ infrastructure/
 
 ## Environment files
 
-- The API validates `NODE_ENV`, `API_PORT` (falling back to `PORT`, then `4000`), `DATABASE_URL`, `REDIS_URL`, `WEB_ORIGIN`, `BETTER_AUTH_URL`, and `BETTER_AUTH_SECRET` at startup. `PLATFORM_DOMAIN` defaults to `localhost`; `PLATFORM_URL` optionally overrides the origin used to build platform short URLs; `REDIRECT_CACHE_TTL_SECONDS` defaults to 60. Security/operations settings cover `TRUST_PROXY`, `RATE_LIMIT_ENABLED`, the per-minute rate limits (including `RATE_LIMIT_API_KEY_PER_MINUTE`, default 120), `RATE_LIMIT_INVITE_PER_10_MINUTES` (default 20 per 600-second window), `PLATFORM_ADMIN_EMAILS`, optional `AUDIT_IP_HASH_SECRET`, and optional `METRICS_TOKEN`. Transactional email settings are `EMAIL_PROVIDER` (`log` or `resend`, default `log`; production requires `resend`), `RESEND_API_KEY` (required with Resend), `EMAIL_FROM` (required with Resend; bare address or `Display Name <address>`), optional `EMAIL_REPLY_TO`, and `EMAIL_DELIVERY_TIMEOUT_MS` (default 10000, allowed range 1000-30000); see `.env.example` and `apps/api/src/config/env.ts`. It loads `apps/api/.env.local`, `apps/api/.env`, then the repository root `.env`.
+- The API validates `NODE_ENV`, `API_PORT` (falling back to `PORT`, then `4000`), `DATABASE_URL`, `REDIS_URL`, `WEB_ORIGIN`, `BETTER_AUTH_URL`, and `BETTER_AUTH_SECRET` at startup. `PLATFORM_DOMAIN` defaults to `localhost`; `PLATFORM_URL` optionally overrides the origin used to build platform short URLs; `REDIRECT_CACHE_TTL_SECONDS` defaults to 60. Security/operations settings cover `TRUST_PROXY`, `RATE_LIMIT_ENABLED`, the per-minute rate limits (including `RATE_LIMIT_API_KEY_PER_MINUTE`, default 120), `RATE_LIMIT_INVITE_PER_10_MINUTES` (default 20 per 600-second window), `PLATFORM_ADMIN_EMAILS`, optional `AUDIT_IP_HASH_SECRET`, and optional `METRICS_TOKEN`. Transactional email settings are `EMAIL_PROVIDER` (`log` or `resend`, default `log`; production requires `resend`), `RESEND_API_KEY` (required with Resend), `EMAIL_FROM` (required with Resend; bare address or `Display Name <address>`), optional `EMAIL_REPLY_TO`, and `EMAIL_DELIVERY_TIMEOUT_MS` (default 10000, allowed range 1000-30000). `EMBEDDED_WORKER_ENABLED` (default `false`) runs the BullMQ click worker inside the API process, and `ANALYTICS_CLICK_CONCURRENCY` (default 5, range 1-50) sets its concurrency; see `.env.example` and `apps/api/src/config/env.ts`. It loads `apps/api/.env.local`, `apps/api/.env`, then the repository root `.env`.
 - The worker loads the repository root `.env` and then `apps/worker/.env`, and validates `NODE_ENV`, `DATABASE_URL`, `REDIS_URL`, and `ANALYTICS_CLICK_CONCURRENCY` (default 5).
 - The database package loads the repository root `.env` and then `packages/database/.env`.
 - Next.js loads `apps/web/.env`. Only non-secret values may use the `NEXT_PUBLIC_` prefix. `NEXT_PUBLIC_SUPPORT_EMAIL` sets the support contact shown in legal and abuse pages and the site footer.
 
 Never commit `.env` files or production credentials. The repository ignores all `.env*` files except `.env.example`.
+
+### Single-service deployments (embedded worker)
+
+Some hosting free tiers, including Render's free Web Services, do not offer a background worker service. For those deployments, set `EMBEDDED_WORKER_ENABLED=true` on the API web service and run the standalone `apps/worker` process only when a dedicated always-on worker is available. Embedded mode consumes the same `linkforge-click-events` queue and shares the API's PostgreSQL pool; both modes can run concurrently because click events are idempotent.
+
+Verify the embedded worker in the API logs:
+
+```text
+{"event":"analytics.worker.ready","mode":"embedded","queue":"linkforge-click-events","concurrency":5}
+```
+
+Job failures log `analytics.worker.job_failed`, and Redis/queue errors log `analytics.worker.redis_error` or `analytics.worker.queue_error`. Configure the Redis-compatible service with `maxmemory-policy noeviction` and persistence so queued click jobs survive API restarts. On a free single-service tier, the API can spin down after inactivity and cold-start on the next request; queued jobs are processed after it wakes. Use an always-on API service and standalone worker for a production launch with strict availability requirements.
 
 ## Database workflow
 

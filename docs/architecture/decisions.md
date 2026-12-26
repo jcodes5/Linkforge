@@ -104,6 +104,12 @@ The grantable scopes are the API-relevant product permissions: `links:read`, `li
 
 Expiration is optional and must be in the future; status is derived as `revoked`, `expired`, or `active`. Revocation is immediate and idempotent, scoped to the owning workspace, and returns `404 API_KEY_NOT_FOUND` for unknown or foreign key IDs. Authentication failures intentionally return the same `401 INVALID_API_KEY` for malformed, unknown, mismatched-hash, expired, and revoked keys. Valid requests update `last_used_at` best-effort at most once per 60 seconds to avoid a write on every authenticated request. Per-key rate limiting uses a dedicated fixed-window policy (`RATE_LIMIT_API_KEY_PER_MINUTE`, default 120 per minute) in addition to the global IP API limit; link creation also uses the per-key throttle. API-key rotation workflows, per-key usage analytics, and key caching are deferred.
 
+## ADR-018: Click worker can run embedded in the API for single-service deployments
+
+The standalone `apps/worker` process remains supported for deployments with an always-on background worker. Because some free hosting tiers do not include background workers, the API can start the same BullMQ `Worker` in-process when `EMBEDDED_WORKER_ENABLED=true`. Both modes consume the `linkforge-click-events` queue, validate `ClickEventJob` with the shared contract, and call the shared `processClickEvent` persistence routine, so deployments can switch modes or run both concurrently without changing queue semantics; idempotent event IDs keep counting single even if both consume jobs.
+
+Embedded mode uses a dedicated Redis connection for BullMQ blocking commands, starts without blocking HTTP readiness when Redis is unavailable, and closes the worker during Nest's `onModuleDestroy` phase so deploys drain active jobs before the shared database pool closes. It reuses the API's PostgreSQL pool instead of opening a second pool. Hosting tradeoffs of single-service free tiers, such as idle spin-down and cold starts, remain deployment concerns; queued jobs wait in Redis until the API wakes. Standalone worker remains the preferred production shape when an always-on worker process is available.
+
 ## Deferred decisions for later phases
 
 - API key rotation/overlap workflows and per-key usage reporting.

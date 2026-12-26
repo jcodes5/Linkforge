@@ -41,8 +41,11 @@ Record the environment, date, and approver for each checked item in the deployme
       endpoint.
 - [ ] Redis is not treated as the source of truth. Loss of Redis may drop transient cache entries and
       in-flight click jobs without breaking redirects.
-- [ ] API, worker, and web processes run with resource limits and graceful shutdown handled by the
-      orchestrator.
+- [ ] API, worker (standalone or embedded via `EMBEDDED_WORKER_ENABLED=true`), and web processes
+      run with resource limits and graceful shutdown handled by the orchestrator. Embedded mode
+      logs `analytics.worker.ready` with `mode: "embedded"`; queued click jobs wait in Redis while
+      a free single-service instance is asleep. The Redis-compatible store uses
+      `maxmemory-policy noeviction` and persistence.
 
 ## 3. Security controls
 
@@ -151,7 +154,8 @@ Record the environment, date, and approver for each checked item in the deployme
 - [ ] Structured request logs are collected without query strings; log access is restricted and
       retention is defined.
 - [ ] Alerts exist for API down, readiness failure, 5xx rate, p95 latency, 429 spikes, database
-      storage/connections, Redis unavailable, and worker queue failures.
+      storage/connections, Redis unavailable, and worker queue failures (including
+      `analytics.worker.job_failed` in embedded mode).
 - [ ] A load test against the redirect and health paths has been run with
       `node infrastructure/scripts/load-smoke.mjs` for the expected peak concurrency, and the p95
       latency target is recorded.
@@ -175,7 +179,8 @@ Record the environment, date, and approver for each checked item in the deployme
 
 ## 9. Rollout and rollback
 
-- [ ] Deploy API/worker/web from a tagged commit with migration compatibility reviewed.
+- [ ] Deploy API (with embedded worker or standalone worker), worker if used separately, and web
+      from a tagged commit with migration compatibility reviewed.
 - [ ] Smoke checks pass after rollout: sign-in, transactional email delivery (verification,
       password reset, invitation), link creation, redirect, analytics (allow worker processing
       time), workspace invitation/acceptance and member management, API key creation, Bearer access

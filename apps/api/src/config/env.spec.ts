@@ -141,6 +141,38 @@ describe('validateEnv email configuration', () => {
   });
 });
 
+describe('validateEnv embedded worker configuration', () => {
+  it('disables the embedded worker and defaults click concurrency', () => {
+    const env = validateEnv(baseEnv);
+
+    expect(env.EMBEDDED_WORKER_ENABLED).toBe(false);
+    expect(env.ANALYTICS_CLICK_CONCURRENCY).toBe(5);
+  });
+
+  it('enables the embedded worker when requested', () => {
+    const env = validateEnv({
+      ...baseEnv,
+      EMBEDDED_WORKER_ENABLED: 'true',
+      ANALYTICS_CLICK_CONCURRENCY: '10',
+    });
+
+    expect(env.EMBEDDED_WORKER_ENABLED).toBe(true);
+    expect(env.ANALYTICS_CLICK_CONCURRENCY).toBe(10);
+  });
+
+  it.each(['0', '51', 'not-a-number'])(
+    'rejects invalid ANALYTICS_CLICK_CONCURRENCY value %s',
+    (value) => {
+      expect(() =>
+        validateEnv({
+          ...baseEnv,
+          ANALYTICS_CLICK_CONCURRENCY: value,
+        }),
+      ).toThrow(/ANALYTICS_CLICK_CONCURRENCY/);
+    },
+  );
+});
+
 describe('validateEnv API port configuration', () => {
   it('defaults API_PORT to 4000 when neither API_PORT nor PORT is set', () => {
     expect(validateEnv(baseEnv).API_PORT).toBe(4000);

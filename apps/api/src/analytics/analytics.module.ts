@@ -6,11 +6,17 @@ import { AnalyticsController } from './analytics.controller';
 import { AnalyticsQueueService } from './analytics.queue';
 import { AnalyticsRepository } from './analytics.repository';
 import { AnalyticsService } from './analytics.service';
+import { EmbeddedClickWorkerService } from './embedded-click-worker.service';
 
 @Module({
   imports: [ApiKeysModule, AuthModule, WorkspacesModule],
   controllers: [AnalyticsController],
-  providers: [AnalyticsRepository, AnalyticsService, AnalyticsQueueService],
+  providers: [
+    AnalyticsRepository,
+    AnalyticsService,
+    AnalyticsQueueService,
+    EmbeddedClickWorkerService,
+  ],
   exports: [AnalyticsQueueService],
 })
 export class AnalyticsModule {}
