@@ -10,6 +10,7 @@ import {
   type ApiKeyStatus,
 } from '@linkforge/contracts';
 import { useEffect, useState, type FormEvent } from 'react';
+import { PageHeader } from '@/components/dashboard/page-header';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,7 @@ import { formatDateTime } from '@/features/links/format';
 import { useActiveWorkspace } from '@/features/workspaces/queries';
 import { API_BASE_URL, ApiClientError } from '@/lib/api-client';
 import { copyText } from '@/lib/clipboard';
+import { cn } from '@/lib/cn';
 
 type ExpiryOption = '30' | '90' | '365' | 'never';
 
@@ -188,27 +190,38 @@ export default function ApiKeysPage() {
 
   if (workspaceQuery.isPending) {
     return (
-      <div className="space-y-4">
-        <div className="h-9 w-56 animate-pulse rounded-lg bg-line" />
-        <div className="h-40 animate-pulse rounded-xl bg-line/70" />
+      <div className="space-y-6">
+        <h1 className="sr-only">API keys</h1>
+        <div className="space-y-3">
+          <div className="h-3 w-24 animate-pulse rounded bg-line" />
+          <div className="h-10 w-56 animate-pulse rounded-lg bg-line" />
+        </div>
+        <div className="h-64 animate-pulse rounded-2xl bg-line/70" />
+        <div className="h-56 animate-pulse rounded-2xl bg-line/60" />
       </div>
     );
   }
 
   if (workspaceQuery.error || !workspace) {
-    return <Alert tone="error">{errorMessage(workspaceQuery.error)}</Alert>;
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Developers"
+          title="API keys"
+          description="Create scoped keys to call the workspace links and analytics APIs from scripts and integrations."
+        />
+        <Alert tone="error">{errorMessage(workspaceQuery.error)}</Alert>
+      </div>
+    );
   }
 
   return (
     <div className="space-y-6">
-      <section>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Developers</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">API keys</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-          Create scoped keys to call the {workspace.name} links and analytics APIs from scripts and
-          integrations. Keys are bound to this workspace and only allow the scopes you select.
-        </p>
-      </section>
+      <PageHeader
+        eyebrow="Developers"
+        title="API keys"
+        description={`Create scoped keys to call the ${workspace.name} links and analytics APIs from scripts and integrations. Keys are bound to this workspace and only allow the scopes you select.`}
+      />
 
       {!canManage ? (
         <Alert tone="info">
@@ -219,17 +232,22 @@ export default function ApiKeysPage() {
         <>
           {actionError ? <Alert tone="error">{actionError}</Alert> : null}
 
-          <section className="rounded-xl border border-line bg-panel p-5 sm:p-6">
+          <section className="rounded-2xl border border-line bg-panel p-5 shadow-panel sm:p-6">
             <div>
-              <h2 className="text-lg font-semibold tracking-tight">Create an API key</h2>
-              <p className="mt-1 text-sm leading-6 text-muted">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+                Provisioning
+              </p>
+              <h2 className="mt-1 text-base font-semibold tracking-[-0.015em]">
+                Create an API key
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-muted">
                 The secret is shown once at creation. Store it in your secret manager, never in
                 source control, and grant only the scopes the integration needs.
               </p>
             </div>
 
             <form className="mt-5 space-y-5" onSubmit={handleCreate}>
-              <div className="grid gap-4 md:grid-cols-[1fr_190px] md:items-start">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_190px] md:items-start">
                 <Field
                   label="API key name"
                   htmlFor="api-key-name"
@@ -268,11 +286,13 @@ export default function ApiKeysPage() {
               </div>
 
               <fieldset>
-                <legend className="text-sm font-medium text-ink">Scopes</legend>
-                <p className="mt-1 text-xs leading-5 text-muted">
+                <legend className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                  Scopes
+                </legend>
+                <p className="mt-1.5 text-xs leading-5 text-muted">
                   Selected scopes control which actions requests made with this key can perform.
                 </p>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {API_KEY_SCOPES.map((scope) => {
                     const option = SCOPE_OPTIONS[scope];
                     const checked = selectedScopes.includes(scope);
@@ -280,7 +300,12 @@ export default function ApiKeysPage() {
                     return (
                       <label
                         key={scope}
-                        className="flex cursor-pointer gap-3 rounded-lg border border-line bg-canvas/50 p-3 transition hover:border-ink/20"
+                        className={cn(
+                          'flex cursor-pointer gap-3 rounded-xl border p-3.5 transition-colors',
+                          checked
+                            ? 'border-accent/45 bg-accent-soft/60'
+                            : 'border-line bg-canvas/40 hover:border-line-strong',
+                        )}
                       >
                         <input
                           type="checkbox"
@@ -288,12 +313,12 @@ export default function ApiKeysPage() {
                           value={scope}
                           checked={checked}
                           onChange={() => toggleScope(scope)}
-                          className="mt-0.5 h-4 w-4 rounded border-line accent-accent"
+                          className="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong accent-accent"
                         />
                         <span>
-                          <span className="block text-sm font-medium text-ink">
-                            {option.label}{' '}
-                            <code className="font-mono text-xs font-normal text-muted">
+                          <span className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-ink">
+                            {option.label}
+                            <code className="font-mono text-[11px] font-normal text-muted">
                               {scope}
                             </code>
                           </span>
@@ -313,23 +338,26 @@ export default function ApiKeysPage() {
                 <Button type="submit" disabled={createApiKey.isPending}>
                   {createApiKey.isPending ? 'Creating...' : 'Create API key'}
                 </Button>
-                <p className="text-xs text-muted">
+                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                   {selectedScopes.length} scope{selectedScopes.length === 1 ? '' : 's'} selected
                 </p>
               </div>
             </form>
 
             {createdKey ? (
-              <div className="mt-5 rounded-lg border border-success/25 bg-success/5 p-4">
-                <p className="text-sm font-semibold text-success">
+              <div className="mt-5 rounded-xl border border-ink bg-ink p-4 text-canvas sm:p-5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-canvas/50">
+                  One-time secret
+                </p>
+                <p className="mt-1 text-sm font-semibold text-canvas">
                   API key created: {createdKey.apiKey.name}
                 </p>
-                <p className="mt-1 text-sm leading-6 text-muted">
+                <p className="mt-1 text-xs leading-5 text-canvas/65">
                   Copy this key now. For security, it will not be shown again after you leave or
                   refresh this page.
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <code className="min-w-0 flex-1 break-all rounded-md border border-line bg-panel px-3 py-2 font-mono text-xs text-ink">
+                  <code className="min-w-0 flex-1 break-all rounded-lg border border-canvas/15 bg-canvas/[0.06] px-3 py-2 font-mono text-xs text-canvas">
                     {createdKey.key}
                   </code>
                   <Button
@@ -344,22 +372,27 @@ export default function ApiKeysPage() {
             ) : null}
           </section>
 
-          <section className="overflow-hidden rounded-xl border border-line bg-panel">
-            <div className="border-b border-line px-4 py-3 sm:px-6">
-              <h2 className="text-base font-semibold tracking-tight">Workspace API keys</h2>
-              <p className="mt-0.5 text-sm text-muted">
+          <section className="overflow-hidden rounded-2xl border border-line bg-panel shadow-panel">
+            <div className="border-b border-line px-4 py-3.5 sm:px-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+                Credentials
+              </p>
+              <h2 className="mt-1 text-base font-semibold tracking-[-0.015em]">
+                Workspace API keys
+              </h2>
+              <p className="mt-1 text-sm text-muted">
                 {apiKeys.length} key{apiKeys.length === 1 ? '' : 's'} for {workspace.name}
               </p>
             </div>
 
             {apiKeysQuery.isPending ? (
-              <div className="space-y-3 p-4 sm:p-6">
+              <div className="space-y-3 p-4 sm:p-5">
                 {[0, 1, 2].map((row) => (
-                  <div key={row} className="h-14 animate-pulse rounded-lg bg-line/60" />
+                  <div key={row} className="h-14 animate-pulse rounded-xl bg-line/60" />
                 ))}
               </div>
             ) : apiKeysQuery.error ? (
-              <div className="p-4 sm:p-6">
+              <div className="p-4 sm:p-5">
                 <Alert tone="error">{errorMessage(apiKeysQuery.error)}</Alert>
               </div>
             ) : apiKeys.length === 0 ? (
@@ -367,25 +400,15 @@ export default function ApiKeysPage() {
                 No API keys have been created for this workspace.
               </p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[900px] text-left text-sm">
-                  <thead className="bg-canvas text-xs uppercase tracking-[0.12em] text-muted">
-                    <tr>
-                      <th className="px-4 py-3 font-semibold sm:px-6">Key</th>
-                      <th className="px-4 py-3 font-semibold">Scopes</th>
-                      <th className="px-4 py-3 font-semibold">Status</th>
-                      <th className="px-4 py-3 font-semibold">Last used</th>
-                      <th className="px-4 py-3 font-semibold">Expires</th>
-                      <th className="px-4 py-3 text-right font-semibold sm:px-6">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {apiKeys.map((apiKey) => {
-                      const busy = busyKeyId === apiKey.id;
+              <>
+                <ul className="divide-y divide-line xl:hidden">
+                  {apiKeys.map((apiKey) => {
+                    const busy = busyKeyId === apiKey.id;
 
-                      return (
-                        <tr key={apiKey.id} className="align-top">
-                          <td className="px-4 py-4 sm:px-6">
+                    return (
+                      <li key={apiKey.id} className="space-y-4 p-4 sm:p-5">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0">
                             <p className="font-medium text-ink">{apiKey.name}</p>
                             <code className="mt-1 block font-mono text-xs text-muted">
                               {apiKey.keyPrefix}...
@@ -394,66 +417,171 @@ export default function ApiKeysPage() {
                               Created {formatDateTime(apiKey.createdAt)}
                               {apiKey.createdBy ? ` by ${apiKey.createdBy.name}` : ''}
                             </p>
-                          </td>
-                          <td className="px-4 py-4">
-                            <div className="flex max-w-56 flex-wrap gap-1.5">
-                              {apiKey.scopes.map((scope) => (
-                                <Badge key={scope} tone="neutral" className="font-mono">
-                                  {scope}
-                                </Badge>
-                              ))}
-                            </div>
-                          </td>
-                          <td className="px-4 py-4">
+                          </div>
+                          <div className="flex flex-col items-end gap-1">
                             <Badge tone={statusTone(apiKey.status)}>
                               {STATUS_LABELS[apiKey.status]}
                             </Badge>
                             {apiKey.status === 'revoked' && apiKey.revokedAt ? (
-                              <p className="mt-1 text-xs text-muted">
+                              <p className="text-xs text-muted">
                                 {formatDateTime(apiKey.revokedAt)}
                               </p>
                             ) : null}
-                          </td>
-                          <td className="px-4 py-4 text-muted">
-                            {apiKey.lastUsedAt ? formatDateTime(apiKey.lastUsedAt) : 'Never'}
-                          </td>
-                          <td className="px-4 py-4 text-muted">
-                            {apiKey.expiresAt ? formatDateTime(apiKey.expiresAt) : 'No expiry'}
-                          </td>
-                          <td className="px-4 py-4 text-right sm:px-6">
-                            {apiKey.status === 'active' ? (
-                              <Button
-                                variant="danger"
-                                className="px-3 py-1.5 text-xs"
-                                disabled={busy}
-                                onClick={() => handleRevoke(apiKey)}
-                              >
-                                {busy ? 'Revoking...' : 'Revoke'}
-                              </Button>
-                            ) : (
-                              <span className="text-xs text-muted">No actions</span>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5">
+                          {apiKey.scopes.map((scope) => (
+                            <Badge key={scope} tone="neutral">
+                              {scope}
+                            </Badge>
+                          ))}
+                        </div>
+
+                        <dl className="grid grid-cols-1 gap-2 rounded-xl border border-line bg-canvas/50 p-3 text-xs sm:grid-cols-2">
+                          <div className="flex items-center justify-between gap-3 sm:block">
+                            <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+                              Last used
+                            </dt>
+                            <dd className="mt-0.5 text-ink">
+                              {apiKey.lastUsedAt ? formatDateTime(apiKey.lastUsedAt) : 'Never'}
+                            </dd>
+                          </div>
+                          <div className="flex items-center justify-between gap-3 sm:block">
+                            <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+                              Expires
+                            </dt>
+                            <dd className="mt-0.5 text-ink">
+                              {apiKey.expiresAt ? formatDateTime(apiKey.expiresAt) : 'No expiry'}
+                            </dd>
+                          </div>
+                        </dl>
+
+                        <div>
+                          {apiKey.status === 'active' ? (
+                            <Button
+                              variant="danger"
+                              className="px-3 py-1.5 text-xs"
+                              disabled={busy}
+                              onClick={() => handleRevoke(apiKey)}
+                            >
+                              {busy ? 'Revoking...' : 'Revoke'}
+                            </Button>
+                          ) : (
+                            <span className="text-xs text-muted">No actions</span>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                <div className="hidden overflow-x-auto xl:block">
+                  <table className="w-full min-w-[880px] text-left text-sm">
+                    <thead className="border-b border-line bg-canvas/60 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                      <tr>
+                        <th scope="col" className="px-5 py-3 font-medium">
+                          Key
+                        </th>
+                        <th scope="col" className="px-4 py-3 font-medium">
+                          Scopes
+                        </th>
+                        <th scope="col" className="px-4 py-3 font-medium">
+                          Status
+                        </th>
+                        <th scope="col" className="px-4 py-3 font-medium">
+                          Last used
+                        </th>
+                        <th scope="col" className="px-4 py-3 font-medium">
+                          Expires
+                        </th>
+                        <th scope="col" className="px-5 py-3 text-right font-medium">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {apiKeys.map((apiKey) => {
+                        const busy = busyKeyId === apiKey.id;
+
+                        return (
+                          <tr
+                            key={apiKey.id}
+                            className="align-top transition-colors hover:bg-canvas/40"
+                          >
+                            <td className="px-5 py-4">
+                              <p className="font-medium text-ink">{apiKey.name}</p>
+                              <code className="mt-1 block font-mono text-xs text-muted">
+                                {apiKey.keyPrefix}...
+                              </code>
+                              <p className="mt-1 text-xs leading-5 text-muted">
+                                Created {formatDateTime(apiKey.createdAt)}
+                                {apiKey.createdBy ? ` by ${apiKey.createdBy.name}` : ''}
+                              </p>
+                            </td>
+                            <td className="px-4 py-4">
+                              <div className="flex max-w-56 flex-wrap gap-1.5">
+                                {apiKey.scopes.map((scope) => (
+                                  <Badge key={scope} tone="neutral">
+                                    {scope}
+                                  </Badge>
+                                ))}
+                              </div>
+                            </td>
+                            <td className="px-4 py-4">
+                              <Badge tone={statusTone(apiKey.status)}>
+                                {STATUS_LABELS[apiKey.status]}
+                              </Badge>
+                              {apiKey.status === 'revoked' && apiKey.revokedAt ? (
+                                <p className="mt-1 text-xs text-muted">
+                                  {formatDateTime(apiKey.revokedAt)}
+                                </p>
+                              ) : null}
+                            </td>
+                            <td className="px-4 py-4 text-xs text-muted">
+                              {apiKey.lastUsedAt ? formatDateTime(apiKey.lastUsedAt) : 'Never'}
+                            </td>
+                            <td className="px-4 py-4 text-xs text-muted">
+                              {apiKey.expiresAt ? formatDateTime(apiKey.expiresAt) : 'No expiry'}
+                            </td>
+                            <td className="px-5 py-4 text-right">
+                              {apiKey.status === 'active' ? (
+                                <Button
+                                  variant="danger"
+                                  className="px-3 py-1.5 text-xs"
+                                  disabled={busy}
+                                  onClick={() => handleRevoke(apiKey)}
+                                >
+                                  {busy ? 'Revoking...' : 'Revoke'}
+                                </Button>
+                              ) : (
+                                <span className="text-xs text-muted">No actions</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </section>
 
-          <section className="rounded-xl border border-line bg-panel p-5 sm:p-6">
+          <section className="rounded-2xl border border-line bg-panel p-5 shadow-panel sm:p-6">
             <div>
-              <h2 className="text-lg font-semibold tracking-tight">Quick start</h2>
-              <p className="mt-1 text-sm leading-6 text-muted">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+                Reference
+              </p>
+              <h2 className="mt-1 text-base font-semibold tracking-[-0.015em]">Quick start</h2>
+              <p className="mt-2 text-sm leading-6 text-muted">
                 Send the key as a Bearer token to the links or analytics endpoints for this
                 workspace. Requests with a key from another workspace or without the required scope
                 are rejected.
               </p>
             </div>
 
-            <div className="mt-4 grid gap-3 text-xs text-muted sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-3 text-xs text-muted sm:grid-cols-2">
               <p className="rounded-lg border border-line bg-canvas/50 px-3 py-2">
                 API base URL:{' '}
                 <code className="break-all font-mono text-ink">{API_BASE_URL}/v1</code>
@@ -463,10 +591,16 @@ export default function ApiKeysPage() {
               </p>
             </div>
 
-            <pre className="mt-4 overflow-x-auto rounded-lg border border-line bg-canvas p-4 font-mono text-xs leading-6 text-ink">
-              {`curl -H "Authorization: Bearer $LINKFORGE_API_KEY" \\
+            <div className="mt-4 overflow-hidden rounded-xl border border-ink bg-ink">
+              <div className="flex items-center justify-between gap-3 border-b border-canvas/10 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-canvas/45">
+                <span>Example request</span>
+                <span>curl</span>
+              </div>
+              <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-canvas/85">
+                {`curl -H "Authorization: Bearer $LINKFORGE_API_KEY" \\
   "${API_BASE_URL}/v1/workspaces/${workspace.id}/links"`}
-            </pre>
+              </pre>
+            </div>
 
             <ul className="mt-4 space-y-2 text-sm leading-6 text-muted">
               <li>API keys can call workspace links and analytics endpoints only.</li>

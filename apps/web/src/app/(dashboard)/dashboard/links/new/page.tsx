@@ -4,6 +4,8 @@ import { createLinkSchema, hasWorkspacePermission } from '@linkforge/contracts';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { PageHeader } from '@/components/dashboard/page-header';
+import { ActionLink } from '@/components/marketing/action-link';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -80,33 +82,54 @@ export default function NewLinkPage() {
 
   if (workspaceQuery.isPending) {
     return (
-      <div className="mx-auto max-w-2xl space-y-4">
-        <div className="h-9 w-56 animate-pulse rounded-lg bg-line" />
-        <div className="h-96 w-full animate-pulse rounded-xl bg-line/70" />
+      <div className="mx-auto max-w-2xl space-y-6">
+        <h1 className="sr-only">Create a short link</h1>
+        <div className="space-y-3">
+          <div className="h-3 w-24 animate-pulse rounded bg-line" />
+          <div className="h-10 w-64 animate-pulse rounded-lg bg-line" />
+        </div>
+        <div className="h-96 w-full animate-pulse rounded-2xl bg-line/70" />
       </div>
     );
   }
 
   if (workspaceQuery.error || !workspace) {
     return (
-      <Alert tone="error">
-        {workspaceQuery.error instanceof ApiClientError
-          ? workspaceQuery.error.message
-          : 'Your workspace could not be loaded.'}
-      </Alert>
+      <div className="mx-auto max-w-2xl space-y-6">
+        <Link
+          href="/dashboard/links"
+          className="inline-flex rounded-md text-sm font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+        >
+          ← Back to links
+        </Link>
+        <PageHeader eyebrow="New link" title="Create a short link" />
+        <Alert tone="error">
+          {workspaceQuery.error instanceof ApiClientError
+            ? workspaceQuery.error.message
+            : 'Your workspace could not be loaded.'}
+        </Alert>
+      </div>
     );
   }
 
   if (!canCreate) {
     return (
-      <div className="mx-auto max-w-2xl space-y-4">
+      <div className="mx-auto max-w-2xl space-y-6">
+        <Link
+          href="/dashboard/links"
+          className="inline-flex rounded-md text-sm font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+        >
+          ← Back to links
+        </Link>
+        <PageHeader
+          eyebrow="New link"
+          title="Create a short link"
+          description="Add a destination, then optionally customise the alias, expiry and click limit."
+        />
         <Alert tone="info">
           Your role does not allow creating links in this workspace. Ask an owner, admin or editor
           to create one.
         </Alert>
-        <Link href="/dashboard/links" className="text-sm font-semibold text-accent">
-          Back to links
-        </Link>
       </div>
     );
   }
@@ -116,114 +139,127 @@ export default function NewLinkPage() {
       <div>
         <Link
           href="/dashboard/links"
-          className="text-sm font-medium text-muted transition hover:text-ink"
+          className="inline-flex rounded-md text-sm font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
           ← Back to links
         </Link>
-        <p className="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-          New link
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Create a short link</h1>
-        <p className="mt-2 text-sm leading-6 text-muted">
-          Add a destination, then optionally customise the alias, expiry and click limit.
-        </p>
+        <div className="mt-5">
+          <PageHeader
+            eyebrow="New link"
+            title="Create a short link"
+            description="Add a destination, then optionally customise the alias, expiry and click limit."
+          />
+        </div>
       </div>
 
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-5 rounded-xl border border-line bg-panel p-6"
+        className="space-y-6 rounded-2xl border border-line-strong bg-panel p-5 shadow-panel sm:p-7"
       >
         {formError ? <Alert tone="error">{formError}</Alert> : null}
 
-        <Field label="Destination URL" htmlFor="destinationUrl" error={fieldErrors.destinationUrl}>
-          <Input
-            id="destinationUrl"
-            type="url"
-            inputMode="url"
-            placeholder="https://example.com/page"
-            value={destinationUrl}
-            onChange={(event) => setDestinationUrl(event.target.value)}
-            autoFocus
-            required
-            aria-invalid={Boolean(fieldErrors.destinationUrl)}
-          />
-        </Field>
+        <div className="space-y-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+            Destination
+          </p>
 
-        <Field
-          label="Title"
-          htmlFor="title"
-          hint="Optional. Helps you identify the link in your workspace."
-          error={fieldErrors.title}
-        >
-          <Input
-            id="title"
-            placeholder="Launch announcement"
-            value={title}
-            maxLength={200}
-            onChange={(event) => setTitle(event.target.value)}
-            aria-invalid={Boolean(fieldErrors.title)}
-          />
-        </Field>
-
-        <Field
-          label="Custom alias"
-          htmlFor="shortCode"
-          hint="Optional. Leave blank to generate a seven-character alias."
-          error={fieldErrors.shortCode}
-        >
-          <Input
-            id="shortCode"
-            placeholder="summer-launch"
-            value={shortCode}
-            pattern="[A-Za-z0-9_-]{3,64}"
-            onChange={(event) => setShortCode(event.target.value)}
-            aria-invalid={Boolean(fieldErrors.shortCode)}
-          />
-        </Field>
-
-        <div className="grid gap-5 sm:grid-cols-2">
           <Field
-            label="Expiry"
-            htmlFor="expiresAt"
-            hint="Optional. The link stops resolving after this time."
-            error={fieldErrors.expiresAt}
+            label="Destination URL"
+            htmlFor="destinationUrl"
+            error={fieldErrors.destinationUrl}
           >
             <Input
-              id="expiresAt"
-              type="datetime-local"
-              value={expiresAt}
-              onChange={(event) => setExpiresAt(event.target.value)}
-              aria-invalid={Boolean(fieldErrors.expiresAt)}
+              id="destinationUrl"
+              type="url"
+              inputMode="url"
+              placeholder="https://example.com/page"
+              value={destinationUrl}
+              onChange={(event) => setDestinationUrl(event.target.value)}
+              autoFocus
+              required
+              aria-invalid={Boolean(fieldErrors.destinationUrl)}
             />
           </Field>
 
           <Field
-            label="Maximum clicks"
-            htmlFor="maxClicks"
-            hint="Optional. Leave blank for unlimited."
-            error={fieldErrors.maxClicks}
+            label="Title"
+            htmlFor="title"
+            hint="Optional. Helps you identify the link in your workspace."
+            error={fieldErrors.title}
           >
             <Input
-              id="maxClicks"
-              type="number"
-              min={1}
-              step={1}
-              placeholder="Unlimited"
-              value={maxClicks}
-              onChange={(event) => setMaxClicks(event.target.value)}
-              aria-invalid={Boolean(fieldErrors.maxClicks)}
+              id="title"
+              placeholder="Launch announcement"
+              value={title}
+              maxLength={200}
+              onChange={(event) => setTitle(event.target.value)}
+              aria-invalid={Boolean(fieldErrors.title)}
             />
           </Field>
         </div>
 
-        <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-5">
-          <Link
-            href="/dashboard/links"
-            className="rounded-lg border border-line px-4 py-2 text-sm font-semibold transition hover:border-ink/30"
+        <div className="space-y-5 border-t border-line pt-6">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+            Optional controls
+          </p>
+
+          <Field
+            label="Custom alias"
+            htmlFor="shortCode"
+            hint="Optional. Leave blank to generate a seven-character alias."
+            error={fieldErrors.shortCode}
           >
+            <Input
+              id="shortCode"
+              placeholder="summer-launch"
+              value={shortCode}
+              pattern="[A-Za-z0-9_-]{3,64}"
+              onChange={(event) => setShortCode(event.target.value)}
+              aria-invalid={Boolean(fieldErrors.shortCode)}
+            />
+          </Field>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <Field
+              label="Expiry"
+              htmlFor="expiresAt"
+              hint="Optional. The link stops resolving after this time."
+              error={fieldErrors.expiresAt}
+            >
+              <Input
+                id="expiresAt"
+                type="datetime-local"
+                value={expiresAt}
+                onChange={(event) => setExpiresAt(event.target.value)}
+                aria-invalid={Boolean(fieldErrors.expiresAt)}
+              />
+            </Field>
+
+            <Field
+              label="Maximum clicks"
+              htmlFor="maxClicks"
+              hint="Optional. Leave blank for unlimited."
+              error={fieldErrors.maxClicks}
+            >
+              <Input
+                id="maxClicks"
+                type="number"
+                min={1}
+                step={1}
+                placeholder="Unlimited"
+                value={maxClicks}
+                onChange={(event) => setMaxClicks(event.target.value)}
+                aria-invalid={Boolean(fieldErrors.maxClicks)}
+              />
+            </Field>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-5">
+          <ActionLink href="/dashboard/links" variant="secondary">
             Cancel
-          </Link>
+          </ActionLink>
           <Button type="submit" disabled={createMutation.isPending}>
             {createMutation.isPending ? 'Creating…' : 'Create link'}
           </Button>

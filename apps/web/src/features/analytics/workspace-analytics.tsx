@@ -23,14 +23,17 @@ export function WorkspaceAnalytics({ workspaceId }: { workspaceId: string | unde
   const data = analytics.data;
 
   return (
-    <section className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+    <section className="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr]">
       <article
-        className="rounded-xl border border-line bg-panel p-6"
+        className="min-w-0 rounded-2xl border border-line bg-panel p-5 shadow-panel sm:p-6"
         aria-busy={analytics.isFetching}
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold tracking-tight">Click analytics</h2>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+              Measurement
+            </p>
+            <h2 className="mt-1 text-base font-semibold tracking-[-0.015em]">Click analytics</h2>
             <p className="mt-1 text-sm text-muted">
               Daily clicks across your workspace, aggregated in UTC.
             </p>
@@ -38,17 +41,17 @@ export function WorkspaceAnalytics({ workspaceId }: { workspaceId: string | unde
           <AnalyticsRangeSelector value={days} onChange={setDays} disabled={!workspaceId} />
         </div>
 
-        <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-2">
-          <p className="text-4xl font-semibold tabular-nums tracking-tight">
+        <div className="mt-6 flex flex-wrap items-end gap-x-4 gap-y-2">
+          <p className="font-mono text-4xl font-semibold tabular-nums tracking-[-0.05em]">
             {analytics.isPending ? '…' : numberFormat.format(data?.totalClicks ?? 0)}
           </p>
-          <p className="pb-1 text-sm text-muted">
+          <p className="pb-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
             clicks in the last {days} days
             {analytics.isFetching && !analytics.isPending ? ' · updating…' : ''}
           </p>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-5 rounded-xl border border-line bg-canvas/40 p-3 sm:p-4">
           {analytics.error ? (
             <Alert tone="error">{errorMessage(analytics.error)}</Alert>
           ) : analytics.isPending ? (
@@ -59,9 +62,10 @@ export function WorkspaceAnalytics({ workspaceId }: { workspaceId: string | unde
         </div>
       </article>
 
-      <article className="rounded-xl border border-line bg-panel p-6">
+      <article className="min-w-0 rounded-2xl border border-line bg-panel p-5 shadow-panel sm:p-6">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight">Top links</h2>
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">Ranking</p>
+          <h2 className="mt-1 text-base font-semibold tracking-[-0.015em]">Top links</h2>
           <p className="mt-1 text-sm text-muted">
             The five links with the most clicks in this range.
           </p>
@@ -79,26 +83,26 @@ export function WorkspaceAnalytics({ workspaceId }: { workspaceId: string | unde
           <ol className="mt-5 divide-y divide-line">
             {data.topLinks.map((link, index) => (
               <li key={link.linkId} className="flex items-center gap-3 py-3">
-                <span className="w-5 text-xs font-semibold tabular-nums text-muted">
-                  {index + 1}
+                <span className="w-5 font-mono text-[11px] tabular-nums text-muted">
+                  {String(index + 1).padStart(2, '0')}
                 </span>
                 <div className="min-w-0 flex-1">
                   <Link
                     href={`/dashboard/links/${link.linkId}`}
-                    className="block truncate text-sm font-medium transition hover:text-accent"
+                    className="block truncate text-sm font-medium transition-colors hover:text-accent"
                   >
                     {link.title ?? link.shortCode}
                   </Link>
                   <p className="mt-0.5 truncate font-mono text-xs text-muted">/{link.shortCode}</p>
                 </div>
-                <p className="text-sm font-semibold tabular-nums">
+                <p className="font-mono text-sm font-semibold tabular-nums">
                   {numberFormat.format(link.clicks)}
                 </p>
               </li>
             ))}
           </ol>
         ) : (
-          <div className="mt-8 rounded-lg border border-dashed border-line px-4 py-8 text-center">
+          <div className="mt-8 rounded-xl border border-dashed border-line-strong bg-canvas/40 px-4 py-8 text-center">
             <p className="text-sm font-medium">No clicks yet</p>
             <p className="mx-auto mt-1 max-w-xs text-sm leading-6 text-muted">
               Share a short link to start collecting daily click analytics.

@@ -16,7 +16,7 @@ export function AnalyticsRangeSelector({
     <div
       role="group"
       aria-label="Analytics date range"
-      className="inline-flex rounded-lg border border-line bg-canvas p-1"
+      className="inline-flex rounded-lg border border-line-strong bg-canvas p-1"
     >
       {ANALYTICS_RANGE_DAYS.map((days) => (
         <button
@@ -26,10 +26,8 @@ export function AnalyticsRangeSelector({
           disabled={disabled}
           onClick={() => onChange(days)}
           className={cn(
-            'rounded-md px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors disabled:cursor-not-allowed',
-            value === days
-              ? 'bg-panel text-ink shadow-[0_1px_2px_rgba(20,22,26,0.08)]'
-              : 'text-muted hover:text-ink',
+            'rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed',
+            value === days ? 'bg-ink text-canvas' : 'text-muted hover:text-ink',
           )}
         >
           {days}d

@@ -27,7 +27,7 @@ function dateTicks(series: AnalyticsPoint[]): number[] {
 export function AnalyticsChart({ series }: { series: AnalyticsPoint[] }) {
   if (series.length === 0) {
     return (
-      <div className="flex h-56 items-center justify-center rounded-lg border border-dashed border-line text-sm text-muted">
+      <div className="flex h-56 items-center justify-center rounded-lg border border-dashed border-line-strong bg-panel/50 px-4 text-center text-sm text-muted">
         No click activity in this range yet.
       </div>
     );

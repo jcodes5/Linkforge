@@ -5,10 +5,10 @@ type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
   neutral: 'border-line bg-canvas text-muted',
-  accent: 'border-accent/20 bg-accent/5 text-accent',
-  success: 'border-success/20 bg-success/5 text-success',
+  accent: 'border-accent/20 bg-accent-soft text-accent',
+  success: 'border-success/20 bg-success/[0.06] text-success',
   warning: 'border-amber-600/20 bg-amber-50 text-amber-700',
-  danger: 'border-danger/20 bg-danger/5 text-danger',
+  danger: 'border-danger/20 bg-danger/[0.06] text-danger',
 };
 
 export function Badge({
@@ -23,7 +23,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium',
+        'inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em]',
         TONE_CLASSES[tone],
         className,
       )}

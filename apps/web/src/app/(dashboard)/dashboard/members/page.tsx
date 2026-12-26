@@ -11,6 +11,7 @@ import {
   type WorkspaceSummary,
 } from '@linkforge/contracts';
 import { useEffect, useState, type FormEvent } from 'react';
+import { PageHeader } from '@/components/dashboard/page-header';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -231,27 +232,38 @@ export default function MembersPage() {
 
   if (workspaceQuery.isPending) {
     return (
-      <div className="space-y-4">
-        <div className="h-9 w-56 animate-pulse rounded-lg bg-line" />
-        <div className="h-40 animate-pulse rounded-xl bg-line/70" />
+      <div className="space-y-6">
+        <h1 className="sr-only">Team access</h1>
+        <div className="space-y-3">
+          <div className="h-3 w-24 animate-pulse rounded bg-line" />
+          <div className="h-10 w-64 animate-pulse rounded-lg bg-line" />
+        </div>
+        <div className="h-48 animate-pulse rounded-2xl bg-line/70" />
+        <div className="h-64 animate-pulse rounded-2xl bg-line/60" />
       </div>
     );
   }
 
   if (workspaceQuery.error || !workspace) {
-    return <Alert tone="error">{errorMessage(workspaceQuery.error)}</Alert>;
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Members"
+          title="Team access"
+          description="Invite teammates, assign workspace roles, and remove access when it is no longer needed."
+        />
+        <Alert tone="error">{errorMessage(workspaceQuery.error)}</Alert>
+      </div>
+    );
   }
 
   return (
     <div className="space-y-6">
-      <section>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Members</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Team access</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-          Invite teammates to {workspace.name}, assign workspace roles, and remove access when it is
-          no longer needed.
-        </p>
-      </section>
+      <PageHeader
+        eyebrow="Members"
+        title="Team access"
+        description={`Invite teammates to ${workspace.name}, assign workspace roles, and remove access when it is no longer needed.`}
+      />
 
       {!canManage ? (
         <Alert tone="info">
@@ -262,17 +274,22 @@ export default function MembersPage() {
         <>
           {actionError ? <Alert tone="error">{actionError}</Alert> : null}
 
-          <section className="rounded-xl border border-line bg-panel p-5 sm:p-6">
+          <section className="rounded-2xl border border-line bg-panel p-5 shadow-panel sm:p-6">
             <div>
-              <h2 className="text-lg font-semibold tracking-tight">Invite a teammate</h2>
-              <p className="mt-1 text-sm leading-6 text-muted">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+                Invitations
+              </p>
+              <h2 className="mt-1 text-base font-semibold tracking-[-0.015em]">
+                Invite a teammate
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-muted">
                 Create a single-use invitation link that expires in seven days. Share the link with
                 the invitee so they can accept it while signed in with the matching email address.
               </p>
             </div>
 
             <form
-              className="mt-5 grid gap-4 md:grid-cols-[1fr_190px_auto] md:items-end"
+              className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_190px_auto] md:items-end"
               onSubmit={handleInvite}
             >
               <Field label="Email address" htmlFor="invite-email">
@@ -303,7 +320,7 @@ export default function MembersPage() {
                 </Select>
               </Field>
 
-              <Button type="submit" disabled={createInvitation.isPending}>
+              <Button type="submit" className="md:h-[38px]" disabled={createInvitation.isPending}>
                 {createInvitation.isPending ? 'Sending...' : 'Create invitation'}
               </Button>
             </form>
@@ -315,16 +332,19 @@ export default function MembersPage() {
             ) : null}
 
             {createdInvitation ? (
-              <div className="mt-5 rounded-lg border border-success/25 bg-success/5 p-4">
-                <p className="text-sm font-semibold text-success">
+              <div className="mt-5 rounded-xl border border-ink bg-ink p-4 text-canvas sm:p-5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-canvas/50">
+                  Single-use invitation
+                </p>
+                <p className="mt-1 text-sm font-semibold text-canvas">
                   Invitation created for {createdInvitation.invitation.email}
                 </p>
-                <p className="mt-1 text-sm leading-6 text-muted">
+                <p className="mt-1 text-xs leading-5 text-canvas/65">
                   Share this link with the invitee. It expires{' '}
                   {formatDateTime(createdInvitation.invitation.expiresAt)}.
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <code className="min-w-0 flex-1 break-all rounded-md border border-line bg-panel px-3 py-2 font-mono text-xs text-ink">
+                  <code className="min-w-0 flex-1 break-all rounded-lg border border-canvas/15 bg-canvas/[0.06] px-3 py-2 font-mono text-xs text-canvas">
                     {createdInvitation.acceptUrl}
                   </code>
                   <Button
@@ -339,124 +359,209 @@ export default function MembersPage() {
             ) : null}
           </section>
 
-          <section className="overflow-hidden rounded-xl border border-line bg-panel">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 sm:px-6">
-              <div>
-                <h2 className="text-base font-semibold tracking-tight">Workspace members</h2>
-                <p className="mt-0.5 text-sm text-muted">
-                  {members.length} member{members.length === 1 ? '' : 's'} with access to{' '}
-                  {workspace.name}
-                </p>
-              </div>
+          <section className="overflow-hidden rounded-2xl border border-line bg-panel shadow-panel">
+            <div className="border-b border-line px-4 py-3.5 sm:px-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+                Directory
+              </p>
+              <h2 className="mt-1 text-base font-semibold tracking-[-0.015em]">
+                Workspace members
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                {members.length} member{members.length === 1 ? '' : 's'} with access to{' '}
+                {workspace.name}
+              </p>
             </div>
 
             {membersQuery.isPending ? (
-              <div className="space-y-3 p-4 sm:p-6">
+              <div className="space-y-3 p-4 sm:p-5">
                 {[0, 1, 2].map((row) => (
-                  <div key={row} className="h-14 animate-pulse rounded-lg bg-line/60" />
+                  <div key={row} className="h-14 animate-pulse rounded-xl bg-line/60" />
                 ))}
               </div>
             ) : membersQuery.error ? (
-              <div className="p-4 sm:p-6">
+              <div className="p-4 sm:p-5">
                 <Alert tone="error">{errorMessage(membersQuery.error)}</Alert>
               </div>
             ) : members.length === 0 ? (
               <p className="px-6 py-10 text-center text-sm text-muted">No members found.</p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] text-left text-sm">
-                  <thead className="bg-canvas text-xs uppercase tracking-[0.12em] text-muted">
-                    <tr>
-                      <th className="px-4 py-3 font-semibold sm:px-6">Member</th>
-                      <th className="px-4 py-3 font-semibold">Role</th>
-                      <th className="px-4 py-3 font-semibold">Joined</th>
-                      <th className="px-4 py-3 text-right font-semibold sm:px-6">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {members.map((member) => {
-                      const isSelf = member.userId === currentUserId;
-                      const manageable = canManageMember(workspace.role, member);
-                      const canEdit = manageable && !isSelf;
-                      const busy = busyMemberId === member.userId;
+              <>
+                <ul className="divide-y divide-line lg:hidden">
+                  {members.map((member) => {
+                    const isSelf = member.userId === currentUserId;
+                    const manageable = canManageMember(workspace.role, member);
+                    const canEdit = manageable && !isSelf;
+                    const busy = busyMemberId === member.userId;
 
-                      return (
-                        <tr key={member.userId} className="align-middle">
-                          <td className="px-4 py-4 sm:px-6">
+                    return (
+                      <li key={member.userId} className="space-y-4 p-4 sm:p-5">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                               <p className="font-medium text-ink">{member.name}</p>
                               {isSelf ? <Badge tone="neutral">You</Badge> : null}
                             </div>
                             <p className="mt-1 break-all text-xs text-muted">{member.email}</p>
-                          </td>
-                          <td className="px-4 py-4">
-                            {canEdit ? (
-                              <Select
-                                aria-label={`Role for ${member.name}`}
-                                className="h-9 w-36 text-xs"
-                                value={member.role}
-                                disabled={busy}
-                                onChange={(event) =>
-                                  handleRoleChange(
-                                    member,
-                                    event.target.value as WorkspaceInvitationRole,
-                                  )
-                                }
-                              >
-                                {roles.map((role) => (
-                                  <option key={role} value={role}>
-                                    {ROLE_LABELS[role]}
-                                  </option>
-                                ))}
-                              </Select>
-                            ) : (
-                              <Badge tone={roleTone(member.role)}>{ROLE_LABELS[member.role]}</Badge>
-                            )}
-                          </td>
-                          <td className="px-4 py-4 text-muted">
-                            {formatDateTime(member.joinedAt)}
-                          </td>
-                          <td className="px-4 py-4 text-right sm:px-6">
-                            {canEdit ? (
-                              <Button
-                                variant="danger"
-                                className="px-3 py-1.5 text-xs"
-                                disabled={busy}
-                                onClick={() => handleRemoveMember(member)}
-                              >
-                                {busy ? 'Working...' : 'Remove'}
-                              </Button>
-                            ) : (
-                              <span className="text-xs text-muted">
-                                {member.role === 'owner' ? 'Protected' : 'No actions'}
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                          </div>
+                          {canEdit ? (
+                            <Select
+                              aria-label={`Role for ${member.name}`}
+                              className="w-36"
+                              value={member.role}
+                              disabled={busy}
+                              onChange={(event) =>
+                                handleRoleChange(
+                                  member,
+                                  event.target.value as WorkspaceInvitationRole,
+                                )
+                              }
+                            >
+                              {roles.map((role) => (
+                                <option key={role} value={role}>
+                                  {ROLE_LABELS[role]}
+                                </option>
+                              ))}
+                            </Select>
+                          ) : (
+                            <Badge tone={roleTone(member.role)}>{ROLE_LABELS[member.role]}</Badge>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <p className="text-xs text-muted">
+                            Joined {formatDateTime(member.joinedAt)}
+                          </p>
+                          {canEdit ? (
+                            <Button
+                              variant="danger"
+                              className="px-3 py-1.5 text-xs"
+                              disabled={busy}
+                              onClick={() => handleRemoveMember(member)}
+                            >
+                              {busy ? 'Working...' : 'Remove'}
+                            </Button>
+                          ) : (
+                            <span className="text-xs text-muted">
+                              {member.role === 'owner' ? 'Protected' : 'No actions'}
+                            </span>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                <div className="hidden overflow-x-auto lg:block">
+                  <table className="w-full min-w-[640px] text-left text-sm">
+                    <thead className="border-b border-line bg-canvas/60 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                      <tr>
+                        <th scope="col" className="px-5 py-3 font-medium">
+                          Member
+                        </th>
+                        <th scope="col" className="px-4 py-3 font-medium">
+                          Role
+                        </th>
+                        <th scope="col" className="px-4 py-3 font-medium">
+                          Joined
+                        </th>
+                        <th scope="col" className="px-5 py-3 text-right font-medium">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {members.map((member) => {
+                        const isSelf = member.userId === currentUserId;
+                        const manageable = canManageMember(workspace.role, member);
+                        const canEdit = manageable && !isSelf;
+                        const busy = busyMemberId === member.userId;
+
+                        return (
+                          <tr
+                            key={member.userId}
+                            className="align-middle transition-colors hover:bg-canvas/40"
+                          >
+                            <td className="px-5 py-4">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="font-medium text-ink">{member.name}</p>
+                                {isSelf ? <Badge tone="neutral">You</Badge> : null}
+                              </div>
+                              <p className="mt-1 break-all text-xs text-muted">{member.email}</p>
+                            </td>
+                            <td className="px-4 py-4">
+                              {canEdit ? (
+                                <Select
+                                  aria-label={`Role for ${member.name}`}
+                                  className="w-36 text-xs"
+                                  value={member.role}
+                                  disabled={busy}
+                                  onChange={(event) =>
+                                    handleRoleChange(
+                                      member,
+                                      event.target.value as WorkspaceInvitationRole,
+                                    )
+                                  }
+                                >
+                                  {roles.map((role) => (
+                                    <option key={role} value={role}>
+                                      {ROLE_LABELS[role]}
+                                    </option>
+                                  ))}
+                                </Select>
+                              ) : (
+                                <Badge tone={roleTone(member.role)}>
+                                  {ROLE_LABELS[member.role]}
+                                </Badge>
+                              )}
+                            </td>
+                            <td className="px-4 py-4 text-xs text-muted">
+                              {formatDateTime(member.joinedAt)}
+                            </td>
+                            <td className="px-5 py-4 text-right">
+                              {canEdit ? (
+                                <Button
+                                  variant="danger"
+                                  className="px-3 py-1.5 text-xs"
+                                  disabled={busy}
+                                  onClick={() => handleRemoveMember(member)}
+                                >
+                                  {busy ? 'Working...' : 'Remove'}
+                                </Button>
+                              ) : (
+                                <span className="text-xs text-muted">
+                                  {member.role === 'owner' ? 'Protected' : 'No actions'}
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </section>
 
-          <section className="overflow-hidden rounded-xl border border-line bg-panel">
-            <div className="border-b border-line px-4 py-3 sm:px-6">
-              <h2 className="text-base font-semibold tracking-tight">Invitations</h2>
-              <p className="mt-0.5 text-sm text-muted">
+          <section className="overflow-hidden rounded-2xl border border-line bg-panel shadow-panel">
+            <div className="border-b border-line px-4 py-3.5 sm:px-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+                Pending access
+              </p>
+              <h2 className="mt-1 text-base font-semibold tracking-[-0.015em]">Invitations</h2>
+              <p className="mt-1 text-sm text-muted">
                 Pending and expired invitations for {workspace.name}
               </p>
             </div>
 
             {invitationsQuery.isPending ? (
-              <div className="space-y-3 p-4 sm:p-6">
+              <div className="space-y-3 p-4 sm:p-5">
                 {[0, 1].map((row) => (
-                  <div key={row} className="h-14 animate-pulse rounded-lg bg-line/60" />
+                  <div key={row} className="h-14 animate-pulse rounded-xl bg-line/60" />
                 ))}
               </div>
             ) : invitationsQuery.error ? (
-              <div className="p-4 sm:p-6">
+              <div className="p-4 sm:p-5">
                 <Alert tone="error">{errorMessage(invitationsQuery.error)}</Alert>
               </div>
             ) : invitations.length === 0 ? (
@@ -469,7 +574,7 @@ export default function MembersPage() {
                   return (
                     <li
                       key={invitation.id}
-                      className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6"
+                      className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-5"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -485,7 +590,7 @@ export default function MembersPage() {
                           {invitation.invitedBy
                             ? `Invited by ${invitation.invitedBy.name}`
                             : 'Invited by a former member'}
-                          {' | '}
+                          {' · '}
                           {invitation.status === 'expired' ? 'Expired' : 'Expires'}{' '}
                           {formatDateTime(invitation.expiresAt)}
                         </p>

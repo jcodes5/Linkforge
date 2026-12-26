@@ -4,6 +4,9 @@ import type { LinkListStateContract, LinkSummary } from '@linkforge/contracts';
 import { hasWorkspacePermission } from '@linkforge/contracts';
 import Link from 'next/link';
 import { useDeferredValue, useState } from 'react';
+import { PageHeader } from '@/components/dashboard/page-header';
+import { ActionLink } from '@/components/marketing/action-link';
+import { LinkIcon, SearchIcon } from '@/components/marketing/icons';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -105,53 +108,69 @@ export default function LinksPage() {
 
   if (workspaceQuery.isPending) {
     return (
-      <div className="space-y-4">
-        <div className="h-9 w-48 animate-pulse rounded-lg bg-line" />
-        <div className="h-14 w-full animate-pulse rounded-xl bg-line/70" />
+      <div className="space-y-6">
+        <h1 className="sr-only">Manage short links</h1>
+        <div className="space-y-3">
+          <div className="h-3 w-24 animate-pulse rounded bg-line" />
+          <div className="h-10 w-64 animate-pulse rounded-lg bg-line" />
+        </div>
+        <div className="h-24 w-full animate-pulse rounded-2xl bg-line/70" />
+        <div className="h-64 w-full animate-pulse rounded-2xl bg-line/60" />
       </div>
     );
   }
 
   if (workspaceQuery.error || !workspace) {
-    return <Alert tone="error">{errorMessage(workspaceQuery.error)}</Alert>;
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Links"
+          title="Manage short links"
+          description="Search, audit and control every link in your workspace."
+        />
+        <Alert tone="error">{errorMessage(workspaceQuery.error)}</Alert>
+      </div>
+    );
   }
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Links</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Manage short links</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-            Search, audit and control every link in {workspace.name}.
-          </p>
-        </div>
-        {canCreate ? (
-          <Link
-            href="/dashboard/links/new"
-            className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-strong"
-          >
-            Create short link
-          </Link>
-        ) : null}
-      </section>
+      <PageHeader
+        eyebrow="Links"
+        title="Manage short links"
+        description={`Search, audit and control every link in ${workspace.name}.`}
+        actions={
+          canCreate ? (
+            <ActionLink href="/dashboard/links/new" withArrow>
+              Create short link
+            </ActionLink>
+          ) : null
+        }
+      />
 
-      <section className="rounded-xl border border-line bg-panel p-4">
-        <div className="grid gap-3 md:grid-cols-[1fr_190px]">
+      <section
+        aria-label="Link filters"
+        className="rounded-2xl border border-line bg-panel p-4 shadow-panel sm:p-5"
+      >
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_200px]">
           <div>
             <label htmlFor="link-search" className="sr-only">
               Search links
             </label>
-            <Input
-              id="link-search"
-              type="search"
-              placeholder="Search alias, title or destination"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                resetPagination();
-              }}
-            />
+            <div className="relative">
+              <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+              <Input
+                id="link-search"
+                type="search"
+                placeholder="Search alias, title or destination"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  resetPagination();
+                }}
+                className="pl-9"
+              />
+            </div>
           </div>
           <div>
             <label htmlFor="link-state" className="sr-only">
@@ -183,26 +202,35 @@ export default function LinksPage() {
         <Alert tone="error">{errorMessage(deleteMutation.error)}</Alert>
       ) : null}
 
-      <section className="overflow-hidden rounded-xl border border-line bg-panel">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-          <p className="text-sm text-muted">
+      <section className="overflow-hidden rounded-2xl border border-line bg-panel shadow-panel">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3.5 sm:px-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
             {links.isPending ? 'Loading links…' : `${total} link${total === 1 ? '' : 's'}`}
             {hasFilters && !links.isPending ? ' matching filters' : ''}
           </p>
           {links.isFetching && !links.isPending ? (
-            <span className="text-xs text-muted">Refreshing…</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
+              Refreshing…
+            </span>
           ) : null}
         </div>
 
         {links.isPending ? (
-          <div className="space-y-3 p-4">
+          <div className="space-y-3 p-4 sm:p-5">
             {[0, 1, 2].map((row) => (
-              <div key={row} className="h-16 animate-pulse rounded-lg bg-line/60" />
+              <div key={row} className="h-16 animate-pulse rounded-xl bg-line/60" />
             ))}
           </div>
         ) : items.length === 0 ? (
           <div className="px-6 py-16 text-center">
-            <h2 className="text-lg font-semibold">
+            <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-accent/20 bg-accent-soft text-accent">
+              {hasFilters ? (
+                <SearchIcon className="h-[18px] w-[18px]" />
+              ) : (
+                <LinkIcon className="h-[18px] w-[18px]" />
+              )}
+            </span>
+            <h2 className="mt-4 text-base font-semibold tracking-[-0.015em]">
               {hasFilters ? 'No links match these filters' : 'No links yet'}
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
@@ -212,7 +240,7 @@ export default function LinksPage() {
                   ? 'Create your first short link and it will appear here with its status and click count.'
                   : 'Links created by workspace editors will appear here.'}
             </p>
-            <div className="mt-5 flex justify-center gap-3">
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
               {hasFilters ? (
                 <Button
                   variant="secondary"
@@ -226,101 +254,183 @@ export default function LinksPage() {
                 </Button>
               ) : null}
               {canCreate && !hasFilters ? (
-                <Link
-                  href="/dashboard/links/new"
-                  className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong"
-                >
+                <ActionLink href="/dashboard/links/new" size="sm">
                   Create short link
-                </Link>
+                </ActionLink>
               ) : null}
             </div>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-[960px] w-full text-left text-sm">
-              <thead className="bg-canvas text-xs uppercase tracking-[0.12em] text-muted">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Link</th>
-                  <th className="px-4 py-3 font-semibold">Short URL</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-4 py-3 font-semibold">Clicks</th>
-                  <th className="px-4 py-3 font-semibold">Created</th>
-                  <th className="px-4 py-3 text-right font-semibold">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {items.map((link) => (
-                  <tr key={link.id} className="align-top">
-                    <td className="max-w-xs px-4 py-4">
-                      <p className="truncate font-medium">{link.title ?? link.shortCode}</p>
+          <>
+            <ul className="divide-y divide-line xl:hidden">
+              {items.map((link) => (
+                <li key={link.id} className="space-y-4 p-4 sm:p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">{link.title ?? link.shortCode}</p>
                       <a
                         href={link.destinationUrl}
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="mt-1 block truncate text-xs text-muted hover:text-accent"
+                        className="mt-1 block truncate text-xs text-muted transition-colors hover:text-accent"
                         title={link.destinationUrl}
                       >
                         {destinationHost(link.destinationUrl)}
                         {new URL(link.destinationUrl).pathname}
                       </a>
-                    </td>
-                    <td className="px-4 py-4">
-                      <p className="font-mono text-xs text-ink">{link.shortUrl}</p>
-                      <div className="mt-2">
-                        <CopyLinkButton value={link.shortUrl} />
-                      </div>
-                    </td>
-                    <td className="px-4 py-4">
-                      <LinkStatusBadge link={link} />
-                      {link.expiresAt ? (
-                        <p className="mt-2 text-xs text-muted">
-                          Expires {formatDateTime(link.expiresAt)}
-                        </p>
-                      ) : null}
-                    </td>
-                    <td className="px-4 py-4 tabular-nums">{link.clickCount}</td>
-                    <td className="px-4 py-4 text-muted">{formatDate(link.createdAt)}</td>
-                    <td className="px-4 py-4">
-                      <div className="flex justify-end gap-2">
-                        <Link
-                          href={`/dashboard/links/${link.id}`}
-                          className="rounded-md border border-line bg-panel px-2.5 py-1.5 text-xs font-semibold transition hover:border-ink/30"
-                        >
-                          View
-                        </Link>
-                        {canUpdate ? (
-                          <Button
-                            variant="secondary"
-                            className="px-2.5 py-1.5 text-xs"
-                            disabled={busyLinkId === link.id}
-                            onClick={() => handleToggle(link)}
-                          >
-                            {link.status === 'disabled' ? 'Enable' : 'Disable'}
-                          </Button>
-                        ) : null}
-                        {canDelete ? (
-                          <Button
-                            variant="danger"
-                            className="px-2.5 py-1.5 text-xs"
-                            disabled={busyLinkId === link.id}
-                            onClick={() => handleDelete(link)}
-                          >
-                            Delete
-                          </Button>
-                        ) : null}
-                      </div>
-                    </td>
+                    </div>
+                    <LinkStatusBadge link={link} />
+                  </div>
+
+                  <div className="rounded-xl border border-line bg-canvas/50 p-3">
+                    <p className="break-all font-mono text-xs text-ink">{link.shortUrl}</p>
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                        {link.clickCount} click{link.clickCount === 1 ? '' : 's'} ·{' '}
+                        {formatDate(link.createdAt)}
+                      </p>
+                      <CopyLinkButton value={link.shortUrl} />
+                    </div>
+                  </div>
+
+                  {link.expiresAt ? (
+                    <p className="text-xs text-muted">Expires {formatDateTime(link.expiresAt)}</p>
+                  ) : null}
+
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      href={`/dashboard/links/${link.id}`}
+                      className="inline-flex items-center justify-center rounded-lg border border-line-strong bg-panel px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-ink/40 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      View
+                    </Link>
+                    {canUpdate ? (
+                      <Button
+                        variant="secondary"
+                        className="px-3 py-1.5 text-xs"
+                        disabled={busyLinkId === link.id}
+                        onClick={() => handleToggle(link)}
+                      >
+                        {link.status === 'disabled' ? 'Enable' : 'Disable'}
+                      </Button>
+                    ) : null}
+                    {canDelete ? (
+                      <Button
+                        variant="danger"
+                        className="px-3 py-1.5 text-xs"
+                        disabled={busyLinkId === link.id}
+                        onClick={() => handleDelete(link)}
+                      >
+                        Delete
+                      </Button>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="hidden overflow-x-auto xl:block">
+              <table className="w-full min-w-[880px] text-left text-sm">
+                <thead className="border-b border-line bg-canvas/60 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                  <tr>
+                    <th scope="col" className="px-5 py-3 font-medium">
+                      Link
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Short URL
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Status
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Clicks
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      Created
+                    </th>
+                    <th scope="col" className="px-5 py-3 text-right font-medium">
+                      Actions
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {items.map((link) => (
+                    <tr key={link.id} className="align-top transition-colors hover:bg-canvas/40">
+                      <td className="max-w-[230px] px-5 py-4">
+                        <p className="truncate font-medium">{link.title ?? link.shortCode}</p>
+                        <a
+                          href={link.destinationUrl}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="mt-1 block truncate text-xs text-muted transition-colors hover:text-accent"
+                          title={link.destinationUrl}
+                        >
+                          {destinationHost(link.destinationUrl)}
+                          {new URL(link.destinationUrl).pathname}
+                        </a>
+                      </td>
+                      <td className="max-w-[230px] px-4 py-4">
+                        <p className="truncate font-mono text-xs text-ink" title={link.shortUrl}>
+                          {link.shortUrl}
+                        </p>
+                        <div className="mt-2">
+                          <CopyLinkButton value={link.shortUrl} />
+                        </div>
+                      </td>
+                      <td className="px-4 py-4">
+                        <LinkStatusBadge link={link} />
+                        {link.expiresAt ? (
+                          <p className="mt-2 text-xs text-muted">
+                            Expires {formatDateTime(link.expiresAt)}
+                          </p>
+                        ) : null}
+                      </td>
+                      <td className="px-4 py-4 font-mono text-xs tabular-nums">
+                        {link.clickCount}
+                      </td>
+                      <td className="px-4 py-4 text-xs text-muted">{formatDate(link.createdAt)}</td>
+                      <td className="px-5 py-4">
+                        <div className="flex flex-wrap justify-end gap-2">
+                          <Link
+                            href={`/dashboard/links/${link.id}`}
+                            className="inline-flex items-center justify-center rounded-lg border border-line-strong bg-panel px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-ink/40 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                          >
+                            View
+                          </Link>
+                          {canUpdate ? (
+                            <Button
+                              variant="secondary"
+                              className="px-2.5 py-1.5 text-xs"
+                              disabled={busyLinkId === link.id}
+                              onClick={() => handleToggle(link)}
+                            >
+                              {link.status === 'disabled' ? 'Enable' : 'Disable'}
+                            </Button>
+                          ) : null}
+                          {canDelete ? (
+                            <Button
+                              variant="danger"
+                              className="px-2.5 py-1.5 text-xs"
+                              disabled={busyLinkId === link.id}
+                              onClick={() => handleDelete(link)}
+                            >
+                              Delete
+                            </Button>
+                          ) : null}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
-        <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3">
-          <p className="text-xs text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas/40 px-4 py-3 sm:px-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
             Page {cursorHistory.length + 1}
-            {page?.meta.nextCursor ? '' : ' • last page'}
+            {page?.meta.nextCursor ? '' : ' · last page'}
           </p>
           <div className="flex gap-2">
             <Button

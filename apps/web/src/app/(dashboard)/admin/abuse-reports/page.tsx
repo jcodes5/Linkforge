@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/dashboard/page-header';
 import { Alert } from '@/components/ui/alert';
 import { AbuseModerationQueue } from '@/features/abuse/abuse-moderation-queue';
 import { useAccount } from '@/features/workspaces/queries';
@@ -10,8 +11,12 @@ export default function AbuseAdminPage() {
 
   if (account.isPending) {
     return (
-      <div className="space-y-4">
-        <div className="h-9 w-64 animate-pulse rounded-lg bg-line" />
+      <div className="space-y-6">
+        <h1 className="sr-only">Abuse queue</h1>
+        <div className="space-y-3">
+          <div className="h-3 w-36 animate-pulse rounded bg-line" />
+          <div className="h-10 w-64 max-w-full animate-pulse rounded-lg bg-line" />
+        </div>
         <p className="text-sm text-muted">Checking platform administrator access…</p>
       </div>
     );
@@ -19,18 +24,25 @@ export default function AbuseAdminPage() {
 
   if (account.error) {
     return (
-      <Alert tone="error">
-        {account.error instanceof ApiClientError
-          ? account.error.message
-          : 'Your account could not be loaded. Refresh and try again.'}
-      </Alert>
+      <div className="space-y-6">
+        <PageHeader eyebrow="Trust and safety" title="Abuse queue" />
+        <Alert tone="error">
+          {account.error instanceof ApiClientError
+            ? account.error.message
+            : 'Your account could not be loaded. Refresh and try again.'}
+        </Alert>
+      </div>
     );
   }
 
   if (!account.data?.user.isPlatformAdmin) {
     return (
-      <div className="space-y-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Abuse queue</h1>
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Trust and safety"
+          title="Abuse queue"
+          description="Review public abuse reports and preserve moderation decisions."
+        />
         <Alert tone="error">
           Platform administrator access is required. Ask an operator to add your verified account
           email to the platform administrator allowlist.

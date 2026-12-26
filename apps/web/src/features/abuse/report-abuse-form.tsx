@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { formatDateTime } from '@/features/links/format';
 import { ApiClientError, submitAbuseReport } from '@/lib/api-client';
 import { ABUSE_REASON_LABELS, ABUSE_STATUS_LABELS } from './labels';
@@ -134,14 +135,13 @@ export function ReportAbuseForm() {
         htmlFor="details"
         hint="Optional. Describe what happens at the destination and anything moderators should know."
       >
-        <textarea
+        <Textarea
           id="details"
           name="details"
           rows={5}
           maxLength={4000}
           value={details}
           onChange={(event) => setDetails(event.target.value)}
-          className="w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm text-ink shadow-[0_1px_1px_rgba(20,22,26,0.03)] outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
         />
       </Field>
 

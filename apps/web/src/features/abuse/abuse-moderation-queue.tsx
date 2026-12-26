@@ -8,11 +8,14 @@ import {
   type AbuseReportStatus,
   type UpdateAbuseReportInput,
 } from '@linkforge/contracts';
+import { PageHeader } from '@/components/dashboard/page-header';
+import { ShieldIcon } from '@/components/marketing/icons';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { formatDateTime } from '@/features/links/format';
 import {
   ApiClientError,
@@ -63,43 +66,45 @@ function AbuseReportCard({ report }: { report: AbuseReport }) {
   }
 
   return (
-    <article className="overflow-hidden rounded-xl border border-line bg-panel">
-      <div className="space-y-4 border-b border-line p-5 sm:p-6">
+    <article className="overflow-hidden rounded-2xl border border-line bg-panel shadow-panel">
+      <div className="space-y-5 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-semibold tracking-tight">
+              <h2 className="text-base font-semibold tracking-[-0.015em]">
                 {ABUSE_REASON_LABELS[report.reason]}
               </h2>
               <Badge tone={abuseStatusTone(report.status)}>
                 {ABUSE_STATUS_LABELS[report.status]}
               </Badge>
             </div>
-            <p className="mt-1 font-mono text-xs text-muted">Report {report.id}</p>
+            <p className="mt-1.5 break-all font-mono text-[11px] text-muted">Report {report.id}</p>
           </div>
-          <p className="text-xs text-muted">Submitted {formatDateTime(report.createdAt)}</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+            Submitted {formatDateTime(report.createdAt)}
+          </p>
         </div>
 
-        <dl className="grid gap-4 text-sm sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
               Reported URL
             </dt>
-            <dd className="mt-1 break-all rounded-lg border border-line bg-canvas px-3 py-2 font-mono text-xs text-ink">
+            <dd className="mt-1.5 break-all rounded-lg border border-line bg-canvas px-3 py-2 font-mono text-xs text-ink">
               {report.reportedUrl}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
               Reporter email
             </dt>
-            <dd className="mt-1 break-all text-ink">{report.reporterEmail ?? 'Not provided'}</dd>
+            <dd className="mt-1.5 break-all text-ink">{report.reporterEmail ?? 'Not provided'}</dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
               Matched destination
             </dt>
-            <dd className="mt-1 break-all text-ink">
+            <dd className="mt-1.5 break-all text-ink">
               {report.link ? (
                 <>
                   <span className="font-mono text-xs">{report.link.shortCode}</span>
@@ -112,35 +117,35 @@ function AbuseReportCard({ report }: { report: AbuseReport }) {
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
               Workspace
             </dt>
-            <dd className="mt-1 text-ink">
+            <dd className="mt-1.5 text-ink">
               {report.workspace
                 ? `${report.workspace.name} (/${report.workspace.slug})`
                 : 'Unmatched'}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
               Current link state
             </dt>
-            <dd className="mt-1 text-ink">{report.link?.status ?? 'Unknown'}</dd>
+            <dd className="mt-1.5 text-ink">{report.link?.status ?? 'Unknown'}</dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
               Reporter details
             </dt>
-            <dd className="mt-1 whitespace-pre-wrap break-words leading-6 text-ink">
+            <dd className="mt-1.5 whitespace-pre-wrap break-words leading-6 text-ink">
               {report.details ?? 'No additional details were provided.'}
             </dd>
           </div>
           {report.resolutionNotes ? (
             <div className="sm:col-span-2">
-              <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                 Resolution notes
               </dt>
-              <dd className="mt-1 whitespace-pre-wrap break-words leading-6 text-ink">
+              <dd className="mt-1.5 whitespace-pre-wrap break-words leading-6 text-ink">
                 {report.resolutionNotes}
               </dd>
             </div>
@@ -148,8 +153,13 @@ function AbuseReportCard({ report }: { report: AbuseReport }) {
         </dl>
       </div>
 
-      <form className="space-y-4 bg-canvas/60 p-5 sm:p-6" onSubmit={handleSubmit}>
-        <div className="grid gap-4 sm:grid-cols-[190px_1fr]">
+      <form
+        className="space-y-4 border-t border-line bg-canvas/40 p-5 sm:p-6"
+        onSubmit={handleSubmit}
+      >
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">Moderation</p>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[200px_minmax(0,1fr)]">
           <Field label="Moderation status" htmlFor={`status-${report.id}`}>
             <Select
               id={`status-${report.id}`}
@@ -172,7 +182,7 @@ function AbuseReportCard({ report }: { report: AbuseReport }) {
             htmlFor={`notes-${report.id}`}
             hint="Required when resolving or dismissing a report. Visible only to platform moderators."
           >
-            <textarea
+            <Textarea
               id={`notes-${report.id}`}
               rows={3}
               maxLength={4000}
@@ -181,7 +191,6 @@ function AbuseReportCard({ report }: { report: AbuseReport }) {
                 setResolutionNotes(event.target.value);
                 setSaved(false);
               }}
-              className="w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm text-ink shadow-[0_1px_1px_rgba(20,22,26,0.03)] outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
             />
           </Field>
         </div>
@@ -239,60 +248,61 @@ export function AbuseModerationQueue() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-            Trust and safety
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Abuse reports</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-            Review public reports, record decisions, and preserve an audit trail. Links are not
-            changed automatically; disable them from the owning workspace.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-end gap-3">
-          <Field label="Status filter" htmlFor="abuse-status-filter">
-            <Select
-              id="abuse-status-filter"
-              value={statusFilter}
-              onChange={(event) => handleFilterChange(event.target.value as StatusFilter)}
+      <PageHeader
+        eyebrow="Trust and safety"
+        title="Abuse reports"
+        description="Review public reports, record decisions, and preserve an audit trail. Links are not changed automatically; disable them from the owning workspace."
+        actions={
+          <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
+            <div className="min-w-44 flex-1 sm:flex-none">
+              <Field label="Status filter" htmlFor="abuse-status-filter">
+                <Select
+                  id="abuse-status-filter"
+                  value={statusFilter}
+                  onChange={(event) => handleFilterChange(event.target.value as StatusFilter)}
+                >
+                  <option value="all">All reports</option>
+                  {ABUSE_REPORT_STATUSES.map((value) => (
+                    <option key={value} value={value}>
+                      {ABUSE_STATUS_LABELS[value]}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+            <Button
+              variant="secondary"
+              onClick={() => void reports.refetch()}
+              disabled={reports.isFetching}
+              className="h-[38px]"
             >
-              <option value="all">All reports</option>
-              {ABUSE_REPORT_STATUSES.map((value) => (
-                <option key={value} value={value}>
-                  {ABUSE_STATUS_LABELS[value]}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Button
-            variant="secondary"
-            onClick={() => void reports.refetch()}
-            disabled={reports.isFetching}
-          >
-            {reports.isFetching ? 'Refreshing…' : 'Refresh'}
-          </Button>
-        </div>
-      </section>
+              {reports.isFetching ? 'Refreshing…' : 'Refresh'}
+            </Button>
+          </div>
+        }
+      />
 
       {reports.error ? (
         <Alert tone="error">{errorMessage(reports.error)}</Alert>
       ) : reports.isPending ? (
         <div className="space-y-4">
           {[0, 1, 2].map((item) => (
-            <div key={item} className="h-64 animate-pulse rounded-xl bg-line/60" />
+            <div key={item} className="h-64 animate-pulse rounded-2xl bg-line/60" />
           ))}
         </div>
       ) : reports.data.data.length === 0 ? (
-        <div className="rounded-xl border border-line bg-panel px-6 py-12 text-center">
-          <p className="font-medium">No reports in this view</p>
+        <div className="rounded-2xl border border-line bg-panel px-6 py-12 text-center shadow-panel">
+          <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-accent/20 bg-accent-soft text-accent">
+            <ShieldIcon className="h-[18px] w-[18px]" />
+          </span>
+          <p className="mt-4 font-medium">No reports in this view</p>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
             Choose another status filter or refresh to check for new public submissions.
           </p>
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+          <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
             <p>
               {reports.data.meta.total} report{reports.data.meta.total === 1 ? '' : 's'} matching
               this filter
@@ -306,7 +316,7 @@ export function AbuseModerationQueue() {
             ))}
           </div>
 
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <Button
               variant="secondary"
               onClick={handlePreviousPage}

@@ -9,6 +9,7 @@ import {
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
+import { PageHeader } from '@/components/dashboard/page-header';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -110,24 +111,26 @@ function LinkDetail({ link }: { link: LinkSummary }) {
       <div>
         <Link
           href="/dashboard/links"
-          className="text-sm font-medium text-muted transition hover:text-ink"
+          className="inline-flex rounded-md text-sm font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
           ← Back to links
         </Link>
-        <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              Link details
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight">
-              {link.title ?? link.shortCode}
-            </h1>
-            <p className="mt-2 font-mono text-sm text-muted">{link.shortUrl}</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <LinkStatusBadge link={link} />
-            <CopyLinkButton value={link.shortUrl} label="Copy short URL" />
-          </div>
+        <div className="mt-5">
+          <PageHeader
+            eyebrow="Link details"
+            title={link.title ?? link.shortCode}
+            description={
+              <span className="break-all font-mono text-xs text-muted sm:text-sm">
+                {link.shortUrl}
+              </span>
+            }
+            actions={
+              <>
+                <LinkStatusBadge link={link} />
+                <CopyLinkButton value={link.shortUrl} label="Copy short URL" />
+              </>
+            }
+          />
         </div>
       </div>
 
@@ -136,7 +139,7 @@ function LinkDetail({ link }: { link: LinkSummary }) {
           <span>Short link created. Copy it now or keep customising it below.</span>
           <button
             type="button"
-            className="text-xs font-semibold underline underline-offset-2"
+            className="rounded text-xs font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success"
             onClick={() => setShowCreated(false)}
           >
             Dismiss
@@ -146,10 +149,13 @@ function LinkDetail({ link }: { link: LinkSummary }) {
 
       <LinkAnalytics workspaceId={link.workspaceId} linkId={link.id} />
 
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <section className="space-y-5 rounded-xl border border-line bg-panel p-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <section className="min-w-0 space-y-5 rounded-2xl border border-line-strong bg-panel p-5 shadow-panel sm:p-6">
           <div>
-            <h2 className="text-lg font-semibold">Edit link</h2>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+              Configuration
+            </p>
+            <h2 className="mt-1 text-base font-semibold tracking-[-0.015em]">Edit link</h2>
             <p className="mt-1 text-sm text-muted">
               Changes apply immediately to future redirects.
             </p>
@@ -213,7 +219,7 @@ function LinkDetail({ link }: { link: LinkSummary }) {
                 </Select>
               </Field>
 
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <Field
                   label="Expiry"
                   htmlFor="expiresAt"
@@ -259,26 +265,27 @@ function LinkDetail({ link }: { link: LinkSummary }) {
           </form>
         </section>
 
-        <aside className="space-y-5">
-          <section className="rounded-xl border border-line bg-panel p-5">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted">
-              Link facts
-            </h2>
+        <aside className="min-w-0 space-y-5">
+          <section className="rounded-2xl border border-line bg-panel p-5 shadow-panel">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">Record</p>
+            <h2 className="mt-1 text-base font-semibold tracking-[-0.015em]">Link facts</h2>
             <dl className="mt-4 space-y-3 text-sm">
-              <div className="flex justify-between gap-4">
+              <div className="flex items-start justify-between gap-4">
                 <dt className="text-muted">Clicks</dt>
-                <dd className="font-medium tabular-nums">
+                <dd className="font-mono font-medium tabular-nums">
                   {link.clickCount}
                   {link.maxClicks ? ` / ${link.maxClicks}` : ''}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4">
+              <div className="flex items-start justify-between gap-4">
                 <dt className="text-muted">Domain</dt>
-                <dd className="font-medium">{link.domain.hostname}</dd>
+                <dd className="break-all text-right font-mono text-xs font-medium">
+                  {link.domain.hostname}
+                </dd>
               </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted">Destination</dt>
-                <dd className="max-w-[60%] truncate text-right font-medium">
+              <div className="flex items-start justify-between gap-4">
+                <dt className="shrink-0 text-muted">Destination</dt>
+                <dd className="min-w-0 max-w-[65%] truncate text-right font-medium">
                   <a
                     href={link.destinationUrl}
                     target="_blank"
@@ -290,17 +297,17 @@ function LinkDetail({ link }: { link: LinkSummary }) {
                   </a>
                 </dd>
               </div>
-              <div className="flex justify-between gap-4">
+              <div className="flex items-start justify-between gap-4">
                 <dt className="text-muted">Expires</dt>
                 <dd className="text-right font-medium">
                   {link.expiresAt ? formatDateTime(link.expiresAt) : 'Never'}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4">
+              <div className="flex items-start justify-between gap-4">
                 <dt className="text-muted">Created</dt>
                 <dd className="text-right font-medium">{formatDateTime(link.createdAt)}</dd>
               </div>
-              <div className="flex justify-between gap-4">
+              <div className="flex items-start justify-between gap-4">
                 <dt className="text-muted">Updated</dt>
                 <dd className="text-right font-medium">{formatDateTime(link.updatedAt)}</dd>
               </div>
@@ -308,8 +315,11 @@ function LinkDetail({ link }: { link: LinkSummary }) {
           </section>
 
           {canDelete ? (
-            <section className="rounded-xl border border-danger/25 bg-danger/5 p-5">
-              <h2 className="text-sm font-semibold text-danger">Danger zone</h2>
+            <section className="rounded-2xl border border-danger/25 bg-danger/[0.04] p-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-danger">
+                Irreversible
+              </p>
+              <h2 className="mt-1 text-base font-semibold text-danger">Danger zone</h2>
               <p className="mt-2 text-sm leading-6 text-muted">
                 Deleting a link hides it from your workspace and makes its short code available
                 again.
@@ -337,23 +347,45 @@ function LinkDetailState() {
 
   if (workspaceQuery.isPending || linkQuery.isPending) {
     return (
-      <div className="space-y-4">
-        <div className="h-9 w-64 animate-pulse rounded-lg bg-line" />
-        <div className="h-96 w-full animate-pulse rounded-xl bg-line/70" />
+      <div className="space-y-6">
+        <h1 className="sr-only">Link details</h1>
+        <div className="space-y-3">
+          <div className="h-3 w-24 animate-pulse rounded bg-line" />
+          <div className="h-10 w-72 max-w-full animate-pulse rounded-lg bg-line" />
+        </div>
+        <div className="h-72 w-full animate-pulse rounded-2xl bg-line/60" />
+        <div className="h-96 w-full animate-pulse rounded-2xl bg-line/50" />
       </div>
     );
   }
 
   if (workspaceQuery.error || linkQuery.error) {
-    return <Alert tone="error">{errorMessage(workspaceQuery.error ?? linkQuery.error)}</Alert>;
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Link details"
+          title="Link details"
+          description="Review and edit this short link."
+        />
+        <Alert tone="error">{errorMessage(workspaceQuery.error ?? linkQuery.error)}</Alert>
+      </div>
+    );
   }
 
   if (!linkQuery.data) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Link details"
+          title="Link not found"
+          description="This link may have been deleted or belongs to another workspace."
+        />
         <Alert tone="error">This link could not be found in your workspace.</Alert>
-        <Link href="/dashboard/links" className="text-sm font-semibold text-accent">
-          Back to links
+        <Link
+          href="/dashboard/links"
+          className="inline-flex rounded-md text-sm font-semibold text-accent transition-colors hover:text-accent-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+        >
+          ← Back to links
         </Link>
       </div>
     );
@@ -364,7 +396,14 @@ function LinkDetailState() {
 
 export default function LinkDetailPage() {
   return (
-    <Suspense fallback={<div className="h-96 w-full animate-pulse rounded-xl bg-line/70" />}>
+    <Suspense
+      fallback={
+        <div className="space-y-4">
+          <h1 className="sr-only">Link details</h1>
+          <div className="h-96 w-full animate-pulse rounded-2xl bg-line/70" />
+        </div>
+      }
+    >
       <LinkDetailState />
     </Suspense>
   );
