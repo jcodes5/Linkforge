@@ -39,14 +39,16 @@ export function ActionLink({
     <Link
       href={href}
       className={cn(
-        'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
+        'pressable group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2',
         SIZE_CLASSES[size],
         VARIANT_CLASSES[variant],
         className,
       )}
     >
       {children}
-      {withArrow ? <ArrowRightIcon className="h-3.5 w-3.5" /> : null}
+      {withArrow ? (
+        <ArrowRightIcon className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
+      ) : null}
     </Link>
   );
 }

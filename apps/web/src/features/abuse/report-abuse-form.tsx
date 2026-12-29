@@ -7,6 +7,7 @@ import {
   type AbuseReportReason,
   type AbuseReportReceipt,
 } from '@linkforge/contracts';
+import { SpinnerIcon } from '@/components/marketing/icons';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -62,7 +63,7 @@ export function ReportAbuseForm() {
 
   if (receipt) {
     return (
-      <div className="space-y-5 rounded-2xl border border-line-strong bg-panel p-6 shadow-panel sm:p-7">
+      <div className="motion-pop space-y-5 rounded-2xl border border-line-strong bg-panel p-6 shadow-panel sm:p-7">
         <Alert tone="success">Report received. Our moderation team will review it.</Alert>
         <dl className="space-y-3 text-sm">
           <div className="flex flex-wrap justify-between gap-2">
@@ -163,6 +164,7 @@ export function ReportAbuseForm() {
 
       <div className="space-y-3">
         <Button type="submit" className="w-full" disabled={pending}>
+          {pending ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : null}
           {pending ? 'Submitting report…' : 'Submit abuse report'}
         </Button>
         <p className="text-xs leading-5 text-muted">

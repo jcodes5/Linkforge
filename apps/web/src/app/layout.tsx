@@ -4,7 +4,7 @@ import { Providers } from '@/components/providers';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 import './globals.css';
 
-const THEME_INIT_SCRIPT = `(function(){try{var key='linkforge-theme';var stored=localStorage.getItem(key);var dark=stored==='dark'||(stored!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var root=document.documentElement;root.classList.toggle('dark',dark);root.dataset.theme=dark?'dark':'light';root.style.colorScheme=dark?'dark':'light';}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){var root=document.documentElement;try{root.classList.add('js');}catch(e){}try{var key='linkforge-theme';var stored=localStorage.getItem(key);var dark=stored==='dark'||(stored!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);root.classList.toggle('dark',dark);root.dataset.theme=dark?'dark':'light';root.style.colorScheme=dark?'dark':'light';}catch(e){}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

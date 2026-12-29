@@ -5,6 +5,7 @@ import { type WorkspaceInvitationStatus, type WorkspaceRoleContract } from '@lin
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { SpinnerIcon } from '@/components/marketing/icons';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -247,6 +248,7 @@ export function InvitationAcceptance({ token }: { token: string }) {
             disabled={switching}
             onClick={handleSwitchAccount}
           >
+            {switching ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : null}
             {switching ? 'Signing out...' : 'Sign out and switch account'}
           </Button>
         </>
@@ -262,6 +264,7 @@ export function InvitationAcceptance({ token }: { token: string }) {
             disabled={switching}
             onClick={handleSwitchAccount}
           >
+            {switching ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : null}
             {switching ? 'Signing out...' : 'Sign out and switch account'}
           </Button>
         </div>
@@ -283,6 +286,7 @@ export function InvitationAcceptance({ token }: { token: string }) {
             Accept to join the workspace with the {roleLabel(invitation.role)} role.
           </p>
           <Button className="w-full" disabled={accept.isPending} onClick={handleAccept}>
+            {accept.isPending ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : null}
             {accept.isPending ? 'Accepting...' : `Accept ${roleLabel(invitation.role)} invitation`}
           </Button>
         </div>

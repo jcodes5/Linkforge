@@ -1,4 +1,5 @@
 import { CheckIcon, ClockIcon, GlobeIcon, UsersIcon } from '@/components/marketing/icons';
+import { chartDotDelay, motionIndex } from '@/lib/motion';
 
 const BARS = [42, 56, 38, 70, 62, 86, 74];
 
@@ -12,16 +13,19 @@ function PreviewCaption({ children }: { children: string }) {
 
 export function HeroProductPreview() {
   return (
-    <figure className="relative min-w-0">
+    <figure className="motion-pop relative min-w-0">
       <div
         aria-hidden="true"
         className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-accent/10 blur-2xl"
       />
-      <div className="rounded-2xl border border-line-strong bg-panel p-2 shadow-card">
+      <div className="motion-card rounded-2xl border border-line-strong bg-panel p-2 shadow-card">
         <div className="overflow-hidden rounded-xl border border-line bg-canvas/70">
           <div className="flex items-center justify-between gap-3 border-b border-line bg-panel px-4 py-3">
             <div className="flex min-w-0 items-center gap-2">
-              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-success" />
+              <span
+                aria-hidden="true"
+                className="live-dot h-2 w-2 shrink-0 rounded-full bg-success"
+              />
               <span className="truncate font-mono text-[10px] text-muted sm:text-[11px]">
                 go.linkforge-shortner.website/r/forge7x
               </span>
@@ -119,10 +123,10 @@ export function HeroProductPreview() {
                     <div
                       className={
                         index === BARS.length - 2
-                          ? 'w-full rounded-sm bg-accent'
-                          : 'w-full rounded-sm bg-accent/25'
+                          ? 'bar-grow w-full rounded-sm bg-accent'
+                          : 'bar-grow w-full rounded-sm bg-accent/25'
                       }
-                      style={{ height: `${height}%` }}
+                      style={{ height: `${height}%`, ...motionIndex(index) }}
                     />
                   </div>
                 ))}
@@ -193,7 +197,7 @@ export function LinksTablePreview() {
 
   return (
     <figure className="min-w-0">
-      <div className="overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-panel">
+      <div className="motion-card overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-panel">
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div>
             <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
@@ -253,7 +257,7 @@ export function AnalyticsPreview() {
 
   return (
     <figure className="min-w-0">
-      <div className="overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-panel">
+      <div className="motion-card overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-panel">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div>
             <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
@@ -286,11 +290,14 @@ export function AnalyticsPreview() {
             <line x1="0" y1="60" x2="360" y2="60" stroke="var(--color-line)" strokeWidth="1" />
             <line x1="0" y1="90" x2="360" y2="90" stroke="var(--color-line)" strokeWidth="1" />
             <path
+              className="chart-area"
               d="M0 96 C40 94 55 70 90 74 C125 78 135 54 180 58 C225 62 235 36 280 42 C315 47 335 22 360 26 L360 120 L0 120 Z"
               fill="var(--color-accent)"
               fillOpacity="0.08"
             />
             <path
+              className="chart-line"
+              pathLength={1}
               d="M0 96 C40 94 55 70 90 74 C125 78 135 54 180 58 C225 62 235 36 280 42 C315 47 335 22 360 26"
               fill="none"
               stroke="var(--color-accent)"
@@ -298,6 +305,8 @@ export function AnalyticsPreview() {
               strokeLinecap="round"
             />
             <circle
+              className="chart-dot"
+              style={chartDotDelay(4)}
               cx="280"
               cy="42"
               r="4"
@@ -317,15 +326,15 @@ export function AnalyticsPreview() {
             Most clicked links
           </p>
           <div className="mt-3 space-y-3">
-            {topLinks.map((link) => (
+            {topLinks.map((link, index) => (
               <div key={link.code} className="flex items-center gap-3">
                 <span className="w-24 shrink-0 truncate font-mono text-[10px] text-ink">
                   /{link.code}
                 </span>
                 <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
                   <span
-                    className="block h-full rounded-full bg-accent"
-                    style={{ width: link.width }}
+                    className="bar-fill block h-full rounded-full bg-accent"
+                    style={{ width: link.width, ...motionIndex(index) }}
                   />
                 </span>
                 <span className="w-7 text-right font-mono text-[10px] tabular-nums text-muted">

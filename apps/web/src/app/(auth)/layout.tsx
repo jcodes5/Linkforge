@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { BrandLockup } from '@/components/brand-mark';
 import { CheckIcon } from '@/components/marketing/icons';
 import { Eyebrow } from '@/components/marketing/section';
+import { PageTransition } from '@/components/motion/page-transition';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { SUPPORT_EMAIL } from '@/lib/site';
 
@@ -19,6 +20,10 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div
           aria-hidden="true"
           className="blueprint-grid-light blueprint-radial-fade pointer-events-none absolute inset-0 opacity-70"
+        />
+        <div
+          aria-hidden="true"
+          className="ambient-float pointer-events-none absolute -right-24 top-24 h-72 w-72 rounded-full bg-accent/25 blur-3xl"
         />
         <div className="relative">
           <BrandLockup tone="inverse" />
@@ -72,7 +77,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 
         <div className="relative flex flex-1 items-center justify-center px-5 pb-12 sm:px-8">
           <section className="w-full max-w-md rounded-2xl border border-line-strong bg-panel p-6 shadow-card sm:p-8">
-            {children}
+            <PageTransition>{children}</PageTransition>
           </section>
         </div>
 

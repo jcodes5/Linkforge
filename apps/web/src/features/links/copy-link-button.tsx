@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { CheckIcon } from '@/components/marketing/icons';
 import { Button } from '@/components/ui/button';
 import { copyText } from '@/lib/clipboard';
 
@@ -37,7 +38,17 @@ export function CopyLinkButton({
   return (
     <span className={className}>
       <Button variant="secondary" onClick={handleCopy} className="px-3 py-1.5 text-xs">
-        {status === 'copied' ? 'Copied' : status === 'error' ? 'Copy failed' : label}
+        <span
+          key={status}
+          className={
+            status === 'idle'
+              ? 'inline-flex items-center gap-1.5'
+              : 'badge-pop inline-flex items-center gap-1.5'
+          }
+        >
+          {status === 'copied' ? <CheckIcon className="h-3.5 w-3.5" /> : null}
+          {status === 'copied' ? 'Copied' : status === 'error' ? 'Copy failed' : label}
+        </span>
       </Button>
       <span className="sr-only" aria-live="polite">
         {status === 'copied'

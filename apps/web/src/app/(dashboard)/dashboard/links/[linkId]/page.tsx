@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
 import { PageHeader } from '@/components/dashboard/page-header';
+import { SpinnerIcon } from '@/components/marketing/icons';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -27,6 +28,7 @@ import { LinkStatusBadge } from '@/features/links/link-status-badge';
 import { useDeleteLink, useLink, useUpdateLink } from '@/features/links/queries';
 import { useActiveWorkspace } from '@/features/workspaces/queries';
 import { ApiClientError } from '@/lib/api-client';
+import { staggerDelay } from '@/lib/motion';
 
 type FieldErrors = Partial<Record<'destinationUrl' | 'title' | 'expiresAt' | 'maxClicks', string>>;
 
@@ -150,7 +152,10 @@ function LinkDetail({ link }: { link: LinkSummary }) {
       <LinkAnalytics workspaceId={link.workspaceId} linkId={link.id} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <section className="min-w-0 space-y-5 rounded-2xl border border-line-strong bg-panel p-5 shadow-panel sm:p-6">
+        <section
+          data-reveal=""
+          className="min-w-0 space-y-5 rounded-2xl border border-line-strong bg-panel p-5 shadow-panel sm:p-6"
+        >
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
               Configuration
@@ -258,6 +263,9 @@ function LinkDetail({ link }: { link: LinkSummary }) {
             {canUpdate ? (
               <div className="flex justify-end border-t border-line pt-5">
                 <Button type="submit" disabled={updateMutation.isPending}>
+                  {updateMutation.isPending ? (
+                    <SpinnerIcon className="h-3.5 w-3.5 animate-spin" />
+                  ) : null}
                   {updateMutation.isPending ? 'Saving…' : 'Save changes'}
                 </Button>
               </div>
@@ -266,7 +274,11 @@ function LinkDetail({ link }: { link: LinkSummary }) {
         </section>
 
         <aside className="min-w-0 space-y-5">
-          <section className="rounded-2xl border border-line bg-panel p-5 shadow-panel">
+          <section
+            data-reveal=""
+            style={staggerDelay(1, 80)}
+            className="rounded-2xl border border-line bg-panel p-5 shadow-panel"
+          >
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">Record</p>
             <h2 className="mt-1 text-base font-semibold tracking-[-0.015em]">Link facts</h2>
             <dl className="mt-4 space-y-3 text-sm">
@@ -315,7 +327,11 @@ function LinkDetail({ link }: { link: LinkSummary }) {
           </section>
 
           {canDelete ? (
-            <section className="rounded-2xl border border-danger/25 bg-danger/[0.04] p-5">
+            <section
+              data-reveal=""
+              style={staggerDelay(2, 80)}
+              className="rounded-2xl border border-danger/25 bg-danger/[0.04] p-5"
+            >
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-danger">
                 Irreversible
               </p>
@@ -330,6 +346,9 @@ function LinkDetail({ link }: { link: LinkSummary }) {
                 disabled={deleteMutation.isPending}
                 onClick={handleDelete}
               >
+                {deleteMutation.isPending ? (
+                  <SpinnerIcon className="h-3.5 w-3.5 animate-spin" />
+                ) : null}
                 {deleteMutation.isPending ? 'Deleting…' : 'Delete link'}
               </Button>
             </section>

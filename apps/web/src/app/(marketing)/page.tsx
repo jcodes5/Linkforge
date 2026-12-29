@@ -20,6 +20,7 @@ import {
 } from '@/components/marketing/product-preview';
 import { QuickShorten } from '@/components/marketing/quick-shorten';
 import { Eyebrow, SectionHeading } from '@/components/marketing/section';
+import { staggerDelay } from '@/lib/motion';
 import { SITE_DESCRIPTION } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -165,13 +166,21 @@ export default function HomePage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-40 right-[-12%] h-[460px] w-[460px] rounded-full bg-accent/10 blur-3xl"
+          className="ambient-float pointer-events-none absolute -top-40 right-[-12%] h-[460px] w-[460px] rounded-full bg-accent/10 blur-3xl"
         />
         <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 gap-14 px-5 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-12 lg:pt-24">
           <div>
             <Eyebrow>Short links, made simple</Eyebrow>
             <h1 className="mt-6 max-w-xl text-4xl font-semibold leading-[1.04] tracking-[-0.045em] text-balance sm:text-6xl lg:text-[3.95rem]">
-              Long links, made <span className="text-accent">short</span> and easy to share.
+              Long links, made{' '}
+              <span className="relative inline-block text-accent">
+                short
+                <span
+                  aria-hidden="true"
+                  className="hero-underline absolute inset-x-0 -bottom-1 h-[3px] rounded-full bg-accent/35"
+                />
+              </span>{' '}
+              and easy to share.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
               Paste a long web address, get a short link, and see how many people click it.
@@ -212,7 +221,10 @@ export default function HomePage() {
 
       <section className="border-b border-line bg-panel/60">
         <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
-          <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          <dl
+            data-reveal=""
+            className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4"
+          >
             {QUICK_FACTS.map((fact) => (
               <div key={fact.label} className="bg-panel p-5 sm:p-6">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
@@ -236,6 +248,7 @@ export default function HomePage() {
       <section className="border-b border-line">
         <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
           <SectionHeading
+            reveal
             eyebrow="What you can do"
             title="Everything you need to share a link, in one place."
             description="Create short links, see how they perform, and decide who on your team can help — without digging through settings or learning new jargon."
@@ -243,7 +256,7 @@ export default function HomePage() {
 
           <div className="mt-14 space-y-20 sm:mt-16 sm:space-y-24">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
-              <div>
+              <div data-reveal="">
                 <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-accent">
                   01 / Create and manage links
                 </p>
@@ -265,14 +278,16 @@ export default function HomePage() {
                   />
                 </div>
               </div>
-              <LinksTablePreview />
+              <div data-reveal="" style={staggerDelay(1, 80)}>
+                <LinksTablePreview />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
-              <div className="order-2 lg:order-1">
+              <div data-reveal="" className="order-2 lg:order-1">
                 <AnalyticsPreview />
               </div>
-              <div className="order-1 lg:order-2">
+              <div data-reveal="" style={staggerDelay(1, 80)} className="order-1 lg:order-2">
                 <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-accent">
                   02 / See how links perform
                 </p>
@@ -303,12 +318,16 @@ export default function HomePage() {
       <section className="border-b border-line bg-panel/60">
         <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
           <SectionHeading
+            reveal
             eyebrow="Features"
             title="Simple to use. Solid where it counts."
             description="LinkForge handles the everyday parts of sharing links — short addresses that work, clear click counts, and simple controls for teams."
           />
 
-          <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-2 lg:grid-cols-3">
+          <div
+            data-reveal=""
+            className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-2 lg:grid-cols-3"
+          >
             {FEATURES.map((feature) => {
               const Icon = feature.icon;
 
@@ -326,7 +345,7 @@ export default function HomePage() {
             })}
           </div>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div data-reveal="" style={staggerDelay(1)} className="mt-8 flex flex-wrap gap-3">
             <ActionLink href="/features" variant="secondary" withArrow>
               See all features
             </ActionLink>
@@ -340,7 +359,7 @@ export default function HomePage() {
           className="blueprint-grid-light blueprint-radial-fade pointer-events-none absolute inset-0 opacity-70"
         />
         <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
-          <div>
+          <div data-reveal="">
             <SectionHeading
               tone="inverse"
               eyebrow="Safety and control"
@@ -369,7 +388,11 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-on-contrast/15 bg-on-contrast/[0.04] p-2 backdrop-blur-sm">
+          <div
+            data-reveal=""
+            style={staggerDelay(1, 80)}
+            className="rounded-2xl border border-on-contrast/15 bg-on-contrast/[0.04] p-2 backdrop-blur-sm"
+          >
             <div className="rounded-xl border border-on-contrast/10 bg-contrast/60">
               <div className="flex items-center justify-between gap-3 border-b border-on-contrast/10 px-4 py-3 font-mono text-[9px] uppercase tracking-[0.18em] text-on-contrast/45">
                 <span>How your link is protected</span>
@@ -394,14 +417,20 @@ export default function HomePage() {
       <section className="border-b border-line">
         <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
           <SectionHeading
+            reveal
             eyebrow="How it works"
             title="From long link to short link in three steps."
             description="No setup project and no technical knowledge needed. Start with your own workspace and invite your team when you are ready."
           />
 
           <ol className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-6">
-            {STEPS.map((step) => (
-              <li key={step.number} className="border-t border-ink/15 pt-5">
+            {STEPS.map((step, index) => (
+              <li
+                key={step.number}
+                data-reveal=""
+                style={staggerDelay(index, 80)}
+                className="border-t border-ink/15 pt-5"
+              >
                 <span className="font-mono text-xs font-medium tracking-[0.16em] text-accent">
                   {step.number}
                 </span>
@@ -415,7 +444,7 @@ export default function HomePage() {
 
       <section className="border-b border-line bg-panel/60">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          <div>
+          <div data-reveal="">
             <SectionHeading
               eyebrow="Questions"
               title="Common questions, answered simply."
@@ -427,7 +456,11 @@ export default function HomePage() {
               </ActionLink>
             </div>
           </div>
-          <div className="rounded-2xl border border-line bg-panel shadow-panel">
+          <div
+            data-reveal=""
+            style={staggerDelay(1, 80)}
+            className="rounded-2xl border border-line bg-panel shadow-panel"
+          >
             <FaqList items={FAQ_PREVIEW} defaultOpenFirst />
           </div>
         </div>

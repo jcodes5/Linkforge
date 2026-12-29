@@ -9,7 +9,7 @@ import {
   type UpdateAbuseReportInput,
 } from '@linkforge/contracts';
 import { PageHeader } from '@/components/dashboard/page-header';
-import { ShieldIcon } from '@/components/marketing/icons';
+import { ShieldIcon, SpinnerIcon } from '@/components/marketing/icons';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,7 @@ import {
   updateAbuseReport,
   type AbuseReportListFilters,
 } from '@/lib/api-client';
+import { staggerDelay } from '@/lib/motion';
 import { ABUSE_REASON_LABELS, ABUSE_STATUS_LABELS, abuseStatusTone } from './labels';
 
 type StatusFilter = 'all' | AbuseReportStatus;
@@ -205,6 +206,7 @@ function AbuseReportCard({ report }: { report: AbuseReport }) {
             {report.reviewedAt ? ` · ${formatDateTime(report.reviewedAt)}` : ''}
           </p>
           <Button type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : null}
             {mutation.isPending ? 'Saving…' : 'Save changes'}
           </Button>
         </div>
@@ -276,6 +278,7 @@ export function AbuseModerationQueue() {
               disabled={reports.isFetching}
               className="h-[38px]"
             >
+              {reports.isFetching ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : null}
               {reports.isFetching ? 'Refreshing…' : 'Refresh'}
             </Button>
           </div>
@@ -291,7 +294,7 @@ export function AbuseModerationQueue() {
           ))}
         </div>
       ) : reports.data.data.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-panel px-6 py-12 text-center shadow-panel">
+        <div className="motion-pop rounded-2xl border border-line bg-panel px-6 py-12 text-center shadow-panel">
           <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-accent/20 bg-accent-soft text-accent">
             <ShieldIcon className="h-[18px] w-[18px]" />
           </span>
@@ -311,8 +314,10 @@ export function AbuseModerationQueue() {
           </div>
 
           <div className="space-y-4">
-            {reports.data.data.map((report) => (
-              <AbuseReportCard key={report.id} report={report} />
+            {reports.data.data.map((report, index) => (
+              <div key={report.id} data-reveal="" style={staggerDelay(index, 60)}>
+                <AbuseReportCard report={report} />
+              </div>
             ))}
           </div>
 

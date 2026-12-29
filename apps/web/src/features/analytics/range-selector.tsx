@@ -26,7 +26,7 @@ export function AnalyticsRangeSelector({
           disabled={disabled}
           onClick={() => onChange(days)}
           className={cn(
-            'rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed',
+            'rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums transition-[color,background-color,scale] duration-150 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:active:scale-100',
             value === days ? 'bg-ink text-canvas' : 'text-muted hover:text-ink',
           )}
         >

@@ -19,9 +19,14 @@ function errorMessage(error: unknown): string {
 export function LinkAnalytics({ workspaceId, linkId }: { workspaceId: string; linkId: string }) {
   const [days, setDays] = useState<AnalyticsRangeDays>(30);
   const analytics = useLinkAnalytics(workspaceId, linkId, days);
+  const series = analytics.data?.series ?? [];
+  const chartKey = analytics.data
+    ? `${analytics.data.totalClicks}-${series.length}-${series[0]?.date ?? ''}-${series[series.length - 1]?.date ?? ''}`
+    : 'pending';
 
   return (
     <section
+      data-reveal=""
       className="min-w-0 rounded-2xl border border-line bg-panel p-5 shadow-panel sm:p-6"
       aria-busy={analytics.isFetching}
     >
@@ -37,7 +42,10 @@ export function LinkAnalytics({ workspaceId, linkId }: { workspaceId: string; li
       </div>
 
       <div className="mt-6 flex flex-wrap items-end gap-x-4 gap-y-2">
-        <p className="font-mono text-4xl font-semibold tabular-nums tracking-[-0.05em]">
+        <p
+          key={chartKey}
+          className="motion-pop font-mono text-4xl font-semibold tabular-nums tracking-[-0.05em]"
+        >
           {analytics.isPending ? '…' : numberFormat.format(analytics.data?.totalClicks ?? 0)}
         </p>
         <p className="pb-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
@@ -52,7 +60,7 @@ export function LinkAnalytics({ workspaceId, linkId }: { workspaceId: string; li
         ) : analytics.isPending ? (
           <div className="h-56 animate-pulse rounded-lg bg-line/60" />
         ) : (
-          <AnalyticsChart series={analytics.data?.series ?? []} />
+          <AnalyticsChart key={chartKey} series={series} />
         )}
       </div>
     </section>

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { SpinnerIcon } from '@/components/marketing/icons';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -92,6 +93,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
       </Field>
 
       <Button type="submit" className="w-full" disabled={pending}>
+        {pending ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : null}
         {pending ? 'Saving…' : 'Save new password'}
       </Button>
 

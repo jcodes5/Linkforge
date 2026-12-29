@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useDeferredValue, useState } from 'react';
 import { PageHeader } from '@/components/dashboard/page-header';
 import { ActionLink } from '@/components/marketing/action-link';
-import { LinkIcon, SearchIcon } from '@/components/marketing/icons';
+import { LinkIcon, SearchIcon, SpinnerIcon } from '@/components/marketing/icons';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,6 +17,7 @@ import { LinkStatusBadge } from '@/features/links/link-status-badge';
 import { useDeleteLink, useLinks, useUpdateLink } from '@/features/links/queries';
 import { useActiveWorkspace } from '@/features/workspaces/queries';
 import { ApiClientError } from '@/lib/api-client';
+import { staggerDelay } from '@/lib/motion';
 
 const PAGE_SIZE = 20;
 
@@ -202,14 +203,18 @@ export default function LinksPage() {
         <Alert tone="error">{errorMessage(deleteMutation.error)}</Alert>
       ) : null}
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-panel shadow-panel">
+      <section
+        data-reveal=""
+        className="overflow-hidden rounded-2xl border border-line bg-panel shadow-panel"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3.5 sm:px-5">
           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
             {links.isPending ? 'Loading links…' : `${total} link${total === 1 ? '' : 's'}`}
             {hasFilters && !links.isPending ? ' matching filters' : ''}
           </p>
           {links.isFetching && !links.isPending ? (
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
+              <span aria-hidden="true" className="live-dot h-1.5 w-1.5 rounded-full bg-accent" />
               Refreshing…
             </span>
           ) : null}
@@ -222,7 +227,7 @@ export default function LinksPage() {
             ))}
           </div>
         ) : items.length === 0 ? (
-          <div className="px-6 py-16 text-center">
+          <div className="motion-pop px-6 py-16 text-center">
             <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-accent/20 bg-accent-soft text-accent">
               {hasFilters ? (
                 <SearchIcon className="h-[18px] w-[18px]" />
@@ -263,8 +268,13 @@ export default function LinksPage() {
         ) : (
           <>
             <ul className="divide-y divide-line xl:hidden">
-              {items.map((link) => (
-                <li key={link.id} className="space-y-4 p-4 sm:p-5">
+              {items.map((link, index) => (
+                <li
+                  key={link.id}
+                  data-reveal=""
+                  style={staggerDelay(index, 40)}
+                  className="space-y-4 p-4 sm:p-5"
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{link.title ?? link.shortCode}</p>
@@ -311,6 +321,9 @@ export default function LinksPage() {
                         disabled={busyLinkId === link.id}
                         onClick={() => handleToggle(link)}
                       >
+                        {busyLinkId === link.id ? (
+                          <SpinnerIcon className="h-3 w-3 animate-spin" />
+                        ) : null}
                         {link.status === 'disabled' ? 'Enable' : 'Disable'}
                       </Button>
                     ) : null}
@@ -321,6 +334,9 @@ export default function LinksPage() {
                         disabled={busyLinkId === link.id}
                         onClick={() => handleDelete(link)}
                       >
+                        {busyLinkId === link.id ? (
+                          <SpinnerIcon className="h-3 w-3 animate-spin" />
+                        ) : null}
                         Delete
                       </Button>
                     ) : null}
@@ -404,6 +420,9 @@ export default function LinksPage() {
                               disabled={busyLinkId === link.id}
                               onClick={() => handleToggle(link)}
                             >
+                              {busyLinkId === link.id ? (
+                                <SpinnerIcon className="h-3 w-3 animate-spin" />
+                              ) : null}
                               {link.status === 'disabled' ? 'Enable' : 'Disable'}
                             </Button>
                           ) : null}
@@ -414,6 +433,9 @@ export default function LinksPage() {
                               disabled={busyLinkId === link.id}
                               onClick={() => handleDelete(link)}
                             >
+                              {busyLinkId === link.id ? (
+                                <SpinnerIcon className="h-3 w-3 animate-spin" />
+                              ) : null}
                               Delete
                             </Button>
                           ) : null}

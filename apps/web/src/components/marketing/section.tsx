@@ -22,7 +22,10 @@ export function Eyebrow({
     >
       <span
         aria-hidden="true"
-        className={cn('h-px w-6', tone === 'inverse' ? 'bg-on-contrast/35' : 'bg-accent/40')}
+        className={cn(
+          'eyebrow-rule h-px w-6',
+          tone === 'inverse' ? 'bg-on-contrast/35' : 'bg-accent/40',
+        )}
       />
       {children}
     </p>
@@ -35,6 +38,7 @@ export function SectionHeading({
   description,
   tone = 'default',
   align = 'left',
+  reveal = false,
   className,
 }: {
   eyebrow: string;
@@ -42,10 +46,12 @@ export function SectionHeading({
   description?: ReactNode;
   tone?: SectionTone;
   align?: 'left' | 'center';
+  reveal?: boolean;
   className?: string;
 }) {
   return (
     <div
+      data-reveal={reveal ? '' : undefined}
       className={cn(
         'max-w-2xl',
         align === 'center' && 'mx-auto flex flex-col items-center text-center',

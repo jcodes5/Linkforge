@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ActionLink } from '@/components/marketing/action-link';
-import { ArrowRightIcon, LinkIcon, LockIcon } from '@/components/marketing/icons';
+import { ArrowRightIcon, LinkIcon, LockIcon, SpinnerIcon } from '@/components/marketing/icons';
 import { Button } from '@/components/ui/button';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/cn';
@@ -73,7 +73,7 @@ export function QuickShorten() {
         </label>
         <div
           className={cn(
-            'mt-2 flex flex-col gap-2 rounded-2xl border bg-panel p-2 shadow-card transition focus-within:ring-2 sm:flex-row sm:items-center',
+            'mt-2 flex flex-col gap-2 rounded-2xl border bg-panel p-2 shadow-card transition-[border-color,box-shadow] duration-200 ease-out focus-within:ring-2 sm:flex-row sm:items-center',
             error
               ? 'border-danger/60 focus-within:border-danger focus-within:ring-danger/15'
               : 'border-line-strong focus-within:border-accent focus-within:ring-accent/15',
@@ -103,15 +103,22 @@ export function QuickShorten() {
               className="h-10 w-full min-w-0 bg-transparent text-sm text-ink outline-none placeholder:text-muted/60"
             />
           </div>
-          <Button type="submit" className="h-10 shrink-0 px-5" disabled={pending}>
+          <Button type="submit" className="group h-10 shrink-0 px-5" disabled={pending}>
+            {pending ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : null}
             {pending ? 'Checking…' : 'Shorten my link'}
-            {pending ? null : <ArrowRightIcon className="h-3.5 w-3.5" />}
+            {pending ? null : (
+              <ArrowRightIcon className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
+            )}
           </Button>
         </div>
         <p
+          key={error ? 'error' : 'hint'}
           id="quick-shorten-hint"
           role={error ? 'alert' : undefined}
-          className={cn('mt-2.5 text-xs leading-5', error ? 'text-danger' : 'text-muted')}
+          className={cn(
+            'motion-soft-in mt-2.5 text-xs leading-5',
+            error ? 'text-danger' : 'text-muted',
+          )}
         >
           {error ?? 'Free to use. You’ll create an account to finish.'}
         </p>
@@ -123,7 +130,7 @@ export function QuickShorten() {
           role="region"
           aria-labelledby="quick-shorten-prompt-title"
           tabIndex={-1}
-          className="mt-4 rounded-2xl border border-accent/30 bg-accent-soft/60 p-5 shadow-panel outline-none"
+          className="motion-pop mt-4 rounded-2xl border border-accent/30 bg-accent-soft/60 p-5 shadow-panel outline-none"
         >
           <div className="flex items-start gap-3">
             <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent/20 bg-panel text-accent">

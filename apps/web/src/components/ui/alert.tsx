@@ -21,7 +21,7 @@ export function Alert({
   return (
     <div
       className={cn(
-        'rounded-lg border px-3.5 py-3 text-sm leading-6',
+        'motion-alert rounded-lg border px-3.5 py-3 text-sm leading-6',
         TONE_CLASSES[tone],
         className,
       )}

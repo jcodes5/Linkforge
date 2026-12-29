@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { hasWorkspacePermission } from '@linkforge/contracts';
 import { useState } from 'react';
 import { PageHeader } from '@/components/dashboard/page-header';
-import { ClockIcon } from '@/components/marketing/icons';
+import { ClockIcon, SpinnerIcon } from '@/components/marketing/icons';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import { Select } from '@/components/ui/select';
 import { formatDateTime } from '@/features/links/format';
 import { useWorkspaces } from '@/features/workspaces/queries';
 import { ApiClientError, getAuditLogs, type AuditLogListFilters } from '@/lib/api-client';
+import { staggerDelay } from '@/lib/motion';
 
 const ACTION_OPTIONS = [
   { value: 'all', label: 'All actions' },
@@ -163,6 +164,7 @@ export default function AuditLogPage() {
               disabled={logs.isFetching}
               className="h-[38px]"
             >
+              {logs.isFetching ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : null}
               {logs.isFetching ? 'Refreshing…' : 'Refresh'}
             </Button>
           </div>
@@ -174,7 +176,7 @@ export default function AuditLogPage() {
       ) : logs.isPending ? (
         <div className="h-80 w-full animate-pulse rounded-2xl bg-line/60" />
       ) : logs.data.data.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-panel px-6 py-12 text-center shadow-panel">
+        <div className="motion-pop rounded-2xl border border-line bg-panel px-6 py-12 text-center shadow-panel">
           <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-accent/20 bg-accent-soft text-accent">
             <ClockIcon className="h-[18px] w-[18px]" />
           </span>
@@ -190,10 +192,18 @@ export default function AuditLogPage() {
             <p>Page {cursorStack.length + 1}</p>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-line bg-panel shadow-panel">
+          <div
+            data-reveal=""
+            className="overflow-hidden rounded-2xl border border-line bg-panel shadow-panel"
+          >
             <ul className="divide-y divide-line xl:hidden">
-              {logs.data.data.map((entry) => (
-                <li key={entry.id} className="space-y-3 p-4 sm:p-5">
+              {logs.data.data.map((entry, index) => (
+                <li
+                  key={entry.id}
+                  data-reveal=""
+                  style={staggerDelay(index, 30)}
+                  className="space-y-3 p-4 sm:p-5"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Badge tone={actionTone(entry.action)}>{entry.action}</Badge>
                     <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CtaBand } from '@/components/marketing/cta-band';
 import { FaqList, type FaqEntry } from '@/components/marketing/faq-list';
 import { Eyebrow } from '@/components/marketing/section';
+import { staggerDelay } from '@/lib/motion';
 import { SUPPORT_EMAIL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -213,13 +214,13 @@ export default function FaqPage() {
           <div className="mt-8 flex flex-wrap gap-3 text-sm">
             <Link
               href="/features"
-              className="inline-flex items-center rounded-lg border border-line-strong bg-panel px-4 py-2 font-medium text-ink transition-colors hover:border-ink/40"
+              className="pressable inline-flex items-center rounded-lg border border-line-strong bg-panel px-4 py-2 font-medium text-ink transition-[border-color,background-color,transform] duration-150 ease-out hover:border-ink/40"
             >
               See features
             </Link>
             <Link
               href="/security"
-              className="inline-flex items-center rounded-lg border border-line-strong bg-panel px-4 py-2 font-medium text-ink transition-colors hover:border-ink/40"
+              className="pressable inline-flex items-center rounded-lg border border-line-strong bg-panel px-4 py-2 font-medium text-ink transition-[border-color,background-color,transform] duration-150 ease-out hover:border-ink/40"
             >
               How we keep things safe
             </Link>
@@ -265,8 +266,14 @@ export default function FaqPage() {
           </aside>
 
           <div className="min-w-0 space-y-14">
-            {FAQ_GROUPS.map((group) => (
-              <section key={group.id} id={group.id} className="scroll-mt-24">
+            {FAQ_GROUPS.map((group, index) => (
+              <section
+                key={group.id}
+                id={group.id}
+                data-reveal=""
+                style={staggerDelay(index, 70)}
+                className="scroll-mt-24"
+              >
                 <div className="flex items-baseline gap-3">
                   <span className="font-mono text-[10px] font-medium tracking-[0.16em] text-accent">
                     {group.number}

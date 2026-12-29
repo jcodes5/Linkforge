@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { SiteFooter } from '@/components/marketing/site-footer';
 import { SiteHeader } from '@/components/marketing/site-header';
+import { PageTransition } from '@/components/motion/page-transition';
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   return (
@@ -13,7 +14,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
       </a>
       <SiteHeader />
       <main id="main-content" className="flex-1">
-        {children}
+        <PageTransition>{children}</PageTransition>
       </main>
       <SiteFooter />
     </div>

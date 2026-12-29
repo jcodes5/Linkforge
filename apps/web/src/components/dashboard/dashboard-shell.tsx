@@ -14,14 +14,18 @@ import {
   LinkIcon,
   MenuIcon,
   ShieldIcon,
+  SpinnerIcon,
   UsersIcon,
 } from '@/components/marketing/icons';
+import { PageTransition } from '@/components/motion/page-transition';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { setActiveWorkspaceId } from '@/features/workspaces/active-workspace-store';
 import { useAccount, useSelectedWorkspaceId, useWorkspaces } from '@/features/workspaces/queries';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/cn';
+import { staggerDelay } from '@/lib/motion';
+import { useScrolled } from '@/lib/use-scrolled';
 
 interface NavItem {
   href: string;
@@ -51,7 +55,7 @@ function DesktopNavLink({ item }: { item: NavItem }) {
       href={item.href}
       aria-current={item.active ? 'page' : undefined}
       className={cn(
-        'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-contrast',
+        'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-contrast',
         item.active
           ? 'bg-on-contrast/10 text-on-contrast'
           : 'text-on-contrast/60 hover:bg-on-contrast/[0.06] hover:text-on-contrast',
@@ -60,12 +64,12 @@ function DesktopNavLink({ item }: { item: NavItem }) {
       {item.active ? (
         <span
           aria-hidden="true"
-          className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-contrast-accent"
+          className="nav-indicator absolute inset-y-2 left-0 w-0.5 rounded-full bg-contrast-accent"
         />
       ) : null}
       <Icon
         className={cn(
-          'h-4 w-4 shrink-0',
+          'h-4 w-4 shrink-0 transition-colors duration-150',
           item.active ? 'text-on-contrast' : 'text-on-contrast/40 group-hover:text-on-contrast/70',
         )}
       />
@@ -74,7 +78,15 @@ function DesktopNavLink({ item }: { item: NavItem }) {
   );
 }
 
-function MobileNavLink({ item, onNavigate }: { item: NavItem; onNavigate: () => void }) {
+function MobileNavLink({
+  item,
+  index,
+  onNavigate,
+}: {
+  item: NavItem;
+  index: number;
+  onNavigate: () => void;
+}) {
   const Icon = item.icon;
 
   return (
@@ -82,8 +94,9 @@ function MobileNavLink({ item, onNavigate }: { item: NavItem; onNavigate: () => 
       href={item.href}
       onClick={onNavigate}
       aria-current={item.active ? 'page' : undefined}
+      style={staggerDelay(index, 40)}
       className={cn(
-        'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+        'stagger-item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
         item.active ? 'bg-ink text-canvas' : 'text-muted hover:bg-ink/5 hover:text-ink',
       )}
     >
@@ -96,6 +109,7 @@ function MobileNavLink({ item, onNavigate }: { item: NavItem; onNavigate: () => 
 export function DashboardShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const scrolled = useScrolled();
   const queryClient = useQueryClient();
   const { data: session, isPending } = authClient.useSession();
   const workspaces = useWorkspaces(Boolean(session?.user));
@@ -156,7 +170,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <div className="relative flex flex-col items-center gap-4" role="status">
           <BrandMark />
           <div className="h-1 w-36 overflow-hidden rounded-full bg-line">
-            <div className="h-full w-1/2 animate-pulse rounded-full bg-accent" />
+            <div className="loading-sweep h-full w-1/2 rounded-full bg-accent" />
           </div>
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
             {isPending ? 'Checking your session…' : 'Redirecting to sign in…'}
@@ -366,8 +380,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="rounded-md px-2 py-1.5 text-xs font-semibold text-on-contrast/75 transition-colors hover:bg-on-contrast/10 hover:text-on-contrast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-contrast disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold text-on-contrast/75 transition-colors hover:bg-on-contrast/10 hover:text-on-contrast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-contrast disabled:cursor-not-allowed disabled:opacity-50"
             >
+              {signingOut ? <SpinnerIcon className="h-3 w-3 animate-spin" /> : null}
               {signingOut ? 'Signing out…' : 'Sign out'}
             </button>
           </div>
@@ -375,20 +390,31 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-40 border-b border-line/80 bg-canvas/85 backdrop-blur-md lg:hidden">
+        <header
+          className={cn(
+            'sticky top-0 z-40 border-b border-line/80 backdrop-blur-md transition-[background-color,box-shadow] duration-300 ease-out lg:hidden',
+            scrolled ? 'bg-canvas/95 shadow-header' : 'bg-canvas/85',
+          )}
+        >
           <div className="flex h-16 items-center justify-between gap-3 px-5 sm:px-8">
             <BrandLockup href="/dashboard" />
             <div className="flex items-center gap-2">
               <ThemeToggle />
               <button
                 type="button"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-panel text-ink transition-colors hover:border-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="pressable inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-panel text-ink transition-[border-color,transform] duration-150 ease-out hover:border-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 aria-expanded={menuOpen}
                 aria-controls="dashboard-mobile-menu"
                 aria-label={menuOpen ? 'Close menu' : 'Open menu'}
                 onClick={() => setMenuOpen((value) => !value)}
               >
-                {menuOpen ? <CloseIcon className="h-4 w-4" /> : <MenuIcon className="h-4 w-4" />}
+                <span
+                  key={menuOpen ? 'close' : 'open'}
+                  aria-hidden="true"
+                  className="motion-pop inline-flex"
+                >
+                  {menuOpen ? <CloseIcon className="h-4 w-4" /> : <MenuIcon className="h-4 w-4" />}
+                </span>
               </button>
             </div>
           </div>
@@ -396,7 +422,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           {menuOpen ? (
             <div
               id="dashboard-mobile-menu"
-              className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-panel"
+              className="motion-pop max-h-[calc(100dvh-4rem)] origin-top overflow-y-auto border-t border-line bg-panel"
             >
               <div className="space-y-5 px-5 py-5 sm:px-8">
                 <div className="rounded-xl border border-line bg-canvas/60 p-3">
@@ -436,10 +462,11 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                 </div>
 
                 <nav aria-label="Mobile dashboard" className="space-y-1">
-                  {workspaceNav.map((item) => (
+                  {workspaceNav.map((item, index) => (
                     <MobileNavLink
                       key={item.href}
                       item={item}
+                      index={index}
                       onNavigate={() => setMenuOpen(false)}
                     />
                   ))}
@@ -448,10 +475,11 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                       <p className="px-3 pb-1 pt-4 font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
                         Platform
                       </p>
-                      {platformNav.map((item) => (
+                      {platformNav.map((item, index) => (
                         <MobileNavLink
                           key={item.href}
                           item={item}
+                          index={workspaceNav.length + index}
                           onNavigate={() => setMenuOpen(false)}
                         />
                       ))}
@@ -486,6 +514,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                       disabled={signingOut}
                       className="px-3 py-2 text-xs"
                     >
+                      {signingOut ? <SpinnerIcon className="h-3 w-3 animate-spin" /> : null}
                       {signingOut ? 'Signing out…' : 'Sign out'}
                     </Button>
                   </div>
@@ -496,7 +525,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </header>
 
         <main id="main-content" className="min-w-0 px-5 py-8 sm:px-8 sm:py-10 xl:px-12">
-          <div className="mx-auto w-full max-w-6xl">{children}</div>
+          <div className="mx-auto w-full max-w-6xl">
+            <PageTransition>{children}</PageTransition>
+          </div>
         </main>
       </div>
     </div>

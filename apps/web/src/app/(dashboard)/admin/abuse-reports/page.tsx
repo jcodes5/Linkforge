@@ -17,7 +17,7 @@ export default function AbuseAdminPage() {
           <div className="h-3 w-36 animate-pulse rounded bg-line" />
           <div className="h-10 w-64 max-w-full animate-pulse rounded-lg bg-line" />
         </div>
-        <p className="text-sm text-muted">Checking platform administrator access…</p>
+        <p className="motion-soft-in text-sm text-muted">Checking platform administrator access…</p>
       </div>
     );
   }

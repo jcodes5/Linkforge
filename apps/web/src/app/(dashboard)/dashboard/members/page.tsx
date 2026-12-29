@@ -12,6 +12,7 @@ import {
 } from '@linkforge/contracts';
 import { useEffect, useState, type FormEvent } from 'react';
 import { PageHeader } from '@/components/dashboard/page-header';
+import { CheckIcon, SpinnerIcon } from '@/components/marketing/icons';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,7 @@ import {
 } from '@/features/workspaces/queries';
 import { ApiClientError } from '@/lib/api-client';
 import { copyText } from '@/lib/clipboard';
+import { staggerDelay } from '@/lib/motion';
 
 type Role = WorkspaceSummary['role'];
 
@@ -321,6 +323,9 @@ export default function MembersPage() {
               </Field>
 
               <Button type="submit" className="md:h-[38px]" disabled={createInvitation.isPending}>
+                {createInvitation.isPending ? (
+                  <SpinnerIcon className="h-3.5 w-3.5 animate-spin" />
+                ) : null}
                 {createInvitation.isPending ? 'Sending...' : 'Create invitation'}
               </Button>
             </form>
@@ -332,7 +337,7 @@ export default function MembersPage() {
             ) : null}
 
             {createdInvitation ? (
-              <div className="mt-5 rounded-xl border border-contrast bg-contrast p-4 text-on-contrast sm:p-5">
+              <div className="motion-pop mt-5 rounded-xl border border-contrast bg-contrast p-4 text-on-contrast sm:p-5">
                 <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-on-contrast/50">
                   Single-use invitation
                 </p>
@@ -352,14 +357,29 @@ export default function MembersPage() {
                     className="px-3 py-1.5 text-xs"
                     onClick={() => handleCopyInvite(createdInvitation.acceptUrl)}
                   >
-                    {copiedUrl === createdInvitation.acceptUrl ? 'Copied' : 'Copy link'}
+                    <span
+                      key={copiedUrl === createdInvitation.acceptUrl ? 'copied' : 'idle'}
+                      className={
+                        copiedUrl === createdInvitation.acceptUrl
+                          ? 'badge-pop inline-flex items-center gap-1.5'
+                          : 'inline-flex items-center gap-1.5'
+                      }
+                    >
+                      {copiedUrl === createdInvitation.acceptUrl ? (
+                        <CheckIcon className="h-3.5 w-3.5" />
+                      ) : null}
+                      {copiedUrl === createdInvitation.acceptUrl ? 'Copied' : 'Copy link'}
+                    </span>
                   </Button>
                 </div>
               </div>
             ) : null}
           </section>
 
-          <section className="overflow-hidden rounded-2xl border border-line bg-panel shadow-panel">
+          <section
+            data-reveal=""
+            className="overflow-hidden rounded-2xl border border-line bg-panel shadow-panel"
+          >
             <div className="border-b border-line px-4 py-3.5 sm:px-5">
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
                 Directory
@@ -384,18 +404,25 @@ export default function MembersPage() {
                 <Alert tone="error">{errorMessage(membersQuery.error)}</Alert>
               </div>
             ) : members.length === 0 ? (
-              <p className="px-6 py-10 text-center text-sm text-muted">No members found.</p>
+              <p className="motion-soft-in px-6 py-10 text-center text-sm text-muted">
+                No members found.
+              </p>
             ) : (
               <>
                 <ul className="divide-y divide-line lg:hidden">
-                  {members.map((member) => {
+                  {members.map((member, index) => {
                     const isSelf = member.userId === currentUserId;
                     const manageable = canManageMember(workspace.role, member);
                     const canEdit = manageable && !isSelf;
                     const busy = busyMemberId === member.userId;
 
                     return (
-                      <li key={member.userId} className="space-y-4 p-4 sm:p-5">
+                      <li
+                        key={member.userId}
+                        data-reveal=""
+                        style={staggerDelay(index, 40)}
+                        className="space-y-4 p-4 sm:p-5"
+                      >
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
@@ -438,6 +465,7 @@ export default function MembersPage() {
                               disabled={busy}
                               onClick={() => handleRemoveMember(member)}
                             >
+                              {busy ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : null}
                               {busy ? 'Working...' : 'Remove'}
                             </Button>
                           ) : (
@@ -525,6 +553,9 @@ export default function MembersPage() {
                                   disabled={busy}
                                   onClick={() => handleRemoveMember(member)}
                                 >
+                                  {busy ? (
+                                    <SpinnerIcon className="h-3.5 w-3.5 animate-spin" />
+                                  ) : null}
                                   {busy ? 'Working...' : 'Remove'}
                                 </Button>
                               ) : (
@@ -543,7 +574,11 @@ export default function MembersPage() {
             )}
           </section>
 
-          <section className="overflow-hidden rounded-2xl border border-line bg-panel shadow-panel">
+          <section
+            data-reveal=""
+            style={staggerDelay(1, 80)}
+            className="overflow-hidden rounded-2xl border border-line bg-panel shadow-panel"
+          >
             <div className="border-b border-line px-4 py-3.5 sm:px-5">
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
                 Pending access
@@ -565,15 +600,19 @@ export default function MembersPage() {
                 <Alert tone="error">{errorMessage(invitationsQuery.error)}</Alert>
               </div>
             ) : invitations.length === 0 ? (
-              <p className="px-6 py-10 text-center text-sm text-muted">No pending invitations.</p>
+              <p className="motion-soft-in px-6 py-10 text-center text-sm text-muted">
+                No pending invitations.
+              </p>
             ) : (
               <ul className="divide-y divide-line">
-                {invitations.map((invitation) => {
+                {invitations.map((invitation, index) => {
                   const busy = busyInvitationId === invitation.id;
 
                   return (
                     <li
                       key={invitation.id}
+                      data-reveal=""
+                      style={staggerDelay(index, 40)}
                       className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-5"
                     >
                       <div className="min-w-0 flex-1">
@@ -601,6 +640,7 @@ export default function MembersPage() {
                         disabled={busy}
                         onClick={() => handleRevokeInvitation(invitation)}
                       >
+                        {busy ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : null}
                         {busy ? 'Revoking...' : 'Revoke'}
                       </Button>
                     </li>

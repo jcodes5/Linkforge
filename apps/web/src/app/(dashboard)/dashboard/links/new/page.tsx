@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
 import { PageHeader } from '@/components/dashboard/page-header';
 import { ActionLink } from '@/components/marketing/action-link';
+import { SpinnerIcon } from '@/components/marketing/icons';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -169,7 +170,7 @@ function NewLinkPageContent() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-6 rounded-2xl border border-line-strong bg-panel p-5 shadow-panel sm:p-7"
+        className="motion-soft-in space-y-6 rounded-2xl border border-line-strong bg-panel p-5 shadow-panel sm:p-7"
       >
         {formError ? <Alert tone="error">{formError}</Alert> : null}
 
@@ -275,6 +276,7 @@ function NewLinkPageContent() {
             Cancel
           </ActionLink>
           <Button type="submit" disabled={createMutation.isPending}>
+            {createMutation.isPending ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : null}
             {createMutation.isPending ? 'Creating…' : 'Create link'}
           </Button>
         </div>

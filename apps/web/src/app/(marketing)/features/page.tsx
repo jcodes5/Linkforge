@@ -17,6 +17,7 @@ import {
   RoleCheckList,
 } from '@/components/marketing/product-preview';
 import { Eyebrow, SectionHeading } from '@/components/marketing/section';
+import { staggerDelay } from '@/lib/motion';
 
 export const metadata: Metadata = {
   title: 'Features',
@@ -167,7 +168,7 @@ export default function FeaturesPage() {
 
           <nav
             aria-label="Features on this page"
-            className="rounded-2xl border border-line-strong bg-panel p-2 shadow-panel"
+            className="motion-pop rounded-2xl border border-line-strong bg-panel p-2 shadow-panel"
           >
             <p className="px-4 pb-2 pt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
               On this page
@@ -193,7 +194,7 @@ export default function FeaturesPage() {
 
       <section id="links" className="scroll-mt-24 border-b border-line">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14">
-          <div>
+          <div data-reveal="">
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-accent">
               01 / Link management
             </p>
@@ -238,16 +239,18 @@ export default function FeaturesPage() {
             </dl>
           </div>
 
-          <LinksTablePreview />
+          <div data-reveal="" style={staggerDelay(1, 80)}>
+            <LinksTablePreview />
+          </div>
         </div>
       </section>
 
       <section id="analytics" className="scroll-mt-24 border-b border-line bg-panel/60">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
-          <div className="order-2 lg:order-1">
+          <div data-reveal="" className="order-2 lg:order-1">
             <AnalyticsPreview />
           </div>
-          <div className="order-1 lg:order-2">
+          <div data-reveal="" style={staggerDelay(1, 80)} className="order-1 lg:order-2">
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-accent">
               02 / Click analytics
             </p>
@@ -289,12 +292,17 @@ export default function FeaturesPage() {
       <section id="workspaces" className="scroll-mt-24 border-b border-line">
         <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
           <SectionHeading
+            reveal
             eyebrow="03 / Workspaces & roles"
             title="One workspace, clear boundaries."
             description="Every link, API key, audit event, and analytics view is scoped to a workspace. Roles are enforced on the server, and membership is checked on every tenant route."
           />
 
-          <div className="mt-10 overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-panel">
+          <div
+            data-reveal=""
+            style={staggerDelay(1)}
+            className="mt-10 overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-panel"
+          >
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                 <thead>
@@ -341,7 +349,7 @@ export default function FeaturesPage() {
             </div>
           </div>
 
-          <p className="mt-4 text-xs leading-6 text-muted">
+          <p data-reveal="" className="mt-4 text-xs leading-6 text-muted">
             Invitations can grant the admin, editor, or viewer role and expire after seven days.
             Owner membership is immutable and workspace ownership transfer is not implemented yet.
           </p>
@@ -350,7 +358,7 @@ export default function FeaturesPage() {
 
       <section id="api" className="scroll-mt-24 border-b border-line bg-panel/60">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
-          <div>
+          <div data-reveal="">
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-accent">
               04 / Developer API
             </p>
@@ -381,10 +389,14 @@ export default function FeaturesPage() {
             </p>
           </div>
 
-          <figure className="min-w-0 overflow-hidden rounded-2xl border border-line-strong bg-contrast shadow-card">
+          <figure
+            data-reveal=""
+            style={staggerDelay(1, 80)}
+            className="min-w-0 overflow-hidden rounded-2xl border border-line-strong bg-contrast shadow-card"
+          >
             <div className="flex items-center justify-between gap-3 border-b border-on-contrast/10 px-5 py-3.5">
               <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-on-contrast/50">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
+                <span aria-hidden="true" className="live-dot h-1.5 w-1.5 rounded-full bg-success" />
                 Request
               </span>
               <span className="rounded-full border border-on-contrast/15 px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-on-contrast/60">
@@ -420,16 +432,22 @@ export default function FeaturesPage() {
       <section className="border-b border-line">
         <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
           <SectionHeading
+            reveal
             eyebrow="Also in the box"
             title="Collaboration and moderation, handled."
             description="The details that keep a shared link platform dependable after the first link is created."
           />
           <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
-            {OPERATIONAL_FEATURES.map((feature) => {
+            {OPERATIONAL_FEATURES.map((feature, index) => {
               const Icon = feature.icon;
 
               return (
-                <article key={feature.title} className="bg-panel p-6 sm:p-7">
+                <article
+                  key={feature.title}
+                  data-reveal=""
+                  style={staggerDelay(index, 80)}
+                  className="bg-panel p-6 sm:p-7"
+                >
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-accent/15 bg-accent-soft text-accent">
                     <Icon className="h-[18px] w-[18px]" />
                   </span>
@@ -442,7 +460,11 @@ export default function FeaturesPage() {
             })}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4 text-sm text-muted">
+          <div
+            data-reveal=""
+            style={staggerDelay(3, 80)}
+            className="mt-8 flex flex-wrap items-center gap-4 text-sm text-muted"
+          >
             <span className="flex items-center gap-2">
               <ClockIcon className="h-4 w-4 text-accent" />
               Invitations expire after 7 days

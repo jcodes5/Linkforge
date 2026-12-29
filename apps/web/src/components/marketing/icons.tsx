@@ -35,6 +35,14 @@ export function ArrowRightIcon({ className }: IconProps) {
   );
 }
 
+export function SpinnerIcon({ className }: IconProps) {
+  return (
+    <IconBase className={className}>
+      <path d="M21 12a9 9 0 1 1-6.22-8.56" />
+    </IconBase>
+  );
+}
+
 export function CheckIcon({ className }: IconProps) {
   return (
     <IconBase className={className}>

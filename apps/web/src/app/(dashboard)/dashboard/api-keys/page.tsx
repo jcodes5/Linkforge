@@ -11,6 +11,7 @@ import {
 } from '@linkforge/contracts';
 import { useEffect, useState, type FormEvent } from 'react';
 import { PageHeader } from '@/components/dashboard/page-header';
+import { CheckIcon, SpinnerIcon } from '@/components/marketing/icons';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,7 @@ import { useActiveWorkspace } from '@/features/workspaces/queries';
 import { API_BASE_URL, ApiClientError } from '@/lib/api-client';
 import { copyText } from '@/lib/clipboard';
 import { cn } from '@/lib/cn';
+import { staggerDelay } from '@/lib/motion';
 
 type ExpiryOption = '30' | '90' | '365' | 'never';
 
@@ -301,7 +303,7 @@ export default function ApiKeysPage() {
                       <label
                         key={scope}
                         className={cn(
-                          'flex cursor-pointer gap-3 rounded-xl border p-3.5 transition-colors',
+                          'flex cursor-pointer gap-3 rounded-xl border p-3.5 transition-[border-color,background-color] duration-150 ease-out',
                           checked
                             ? 'border-accent/45 bg-accent-soft/60'
                             : 'border-line bg-canvas/40 hover:border-line-strong',
@@ -336,6 +338,9 @@ export default function ApiKeysPage() {
 
               <div className="flex flex-wrap items-center gap-3">
                 <Button type="submit" disabled={createApiKey.isPending}>
+                  {createApiKey.isPending ? (
+                    <SpinnerIcon className="h-3.5 w-3.5 animate-spin" />
+                  ) : null}
                   {createApiKey.isPending ? 'Creating...' : 'Create API key'}
                 </Button>
                 <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
@@ -345,7 +350,7 @@ export default function ApiKeysPage() {
             </form>
 
             {createdKey ? (
-              <div className="mt-5 rounded-xl border border-contrast bg-contrast p-4 text-on-contrast sm:p-5">
+              <div className="motion-pop mt-5 rounded-xl border border-contrast bg-contrast p-4 text-on-contrast sm:p-5">
                 <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-on-contrast/50">
                   One-time secret
                 </p>
@@ -365,14 +370,27 @@ export default function ApiKeysPage() {
                     className="px-3 py-1.5 text-xs"
                     onClick={() => handleCopyKey(createdKey)}
                   >
-                    {copiedKey ? 'Copied' : 'Copy key'}
+                    <span
+                      key={copiedKey ? 'copied' : 'idle'}
+                      className={
+                        copiedKey
+                          ? 'badge-pop inline-flex items-center gap-1.5'
+                          : 'inline-flex items-center gap-1.5'
+                      }
+                    >
+                      {copiedKey ? <CheckIcon className="h-3.5 w-3.5" /> : null}
+                      {copiedKey ? 'Copied' : 'Copy key'}
+                    </span>
                   </Button>
                 </div>
               </div>
             ) : null}
           </section>
 
-          <section className="overflow-hidden rounded-2xl border border-line bg-panel shadow-panel">
+          <section
+            data-reveal=""
+            className="overflow-hidden rounded-2xl border border-line bg-panel shadow-panel"
+          >
             <div className="border-b border-line px-4 py-3.5 sm:px-5">
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
                 Credentials
@@ -396,17 +414,22 @@ export default function ApiKeysPage() {
                 <Alert tone="error">{errorMessage(apiKeysQuery.error)}</Alert>
               </div>
             ) : apiKeys.length === 0 ? (
-              <p className="px-6 py-10 text-center text-sm text-muted">
+              <p className="motion-soft-in px-6 py-10 text-center text-sm text-muted">
                 No API keys have been created for this workspace.
               </p>
             ) : (
               <>
                 <ul className="divide-y divide-line xl:hidden">
-                  {apiKeys.map((apiKey) => {
+                  {apiKeys.map((apiKey, index) => {
                     const busy = busyKeyId === apiKey.id;
 
                     return (
-                      <li key={apiKey.id} className="space-y-4 p-4 sm:p-5">
+                      <li
+                        key={apiKey.id}
+                        data-reveal=""
+                        style={staggerDelay(index, 40)}
+                        className="space-y-4 p-4 sm:p-5"
+                      >
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="min-w-0">
                             <p className="font-medium text-ink">{apiKey.name}</p>
@@ -465,6 +488,7 @@ export default function ApiKeysPage() {
                               disabled={busy}
                               onClick={() => handleRevoke(apiKey)}
                             >
+                              {busy ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : null}
                               {busy ? 'Revoking...' : 'Revoke'}
                             </Button>
                           ) : (
@@ -552,6 +576,9 @@ export default function ApiKeysPage() {
                                   disabled={busy}
                                   onClick={() => handleRevoke(apiKey)}
                                 >
+                                  {busy ? (
+                                    <SpinnerIcon className="h-3.5 w-3.5 animate-spin" />
+                                  ) : null}
                                   {busy ? 'Revoking...' : 'Revoke'}
                                 </Button>
                               ) : (
@@ -568,7 +595,11 @@ export default function ApiKeysPage() {
             )}
           </section>
 
-          <section className="rounded-2xl border border-line bg-panel p-5 shadow-panel sm:p-6">
+          <section
+            data-reveal=""
+            style={staggerDelay(1, 80)}
+            className="rounded-2xl border border-line bg-panel p-5 shadow-panel sm:p-6"
+          >
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
                 Reference

@@ -14,6 +14,7 @@ import {
   UsersIcon,
 } from '@/components/marketing/icons';
 import { Eyebrow, SectionHeading } from '@/components/marketing/section';
+import { staggerDelay } from '@/lib/motion';
 import { SUPPORT_EMAIL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -113,7 +114,7 @@ export default function SecurityPage() {
             </div>
           </div>
 
-          <div className="min-w-0 rounded-2xl border border-line-strong bg-panel p-2 shadow-card">
+          <div className="motion-pop min-w-0 rounded-2xl border border-line-strong bg-panel p-2 shadow-card">
             <div className="rounded-xl border border-line bg-canvas/70">
               <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
                 <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
@@ -139,7 +140,7 @@ export default function SecurityPage() {
 
       <section className="border-b border-line py-20 sm:py-24">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_1fr] lg:gap-16">
-          <div>
+          <div data-reveal="">
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-accent">
               01 / Access & authentication
             </p>
@@ -165,7 +166,11 @@ export default function SecurityPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-line bg-panel p-6 shadow-panel sm:p-8">
+          <div
+            data-reveal=""
+            style={staggerDelay(1, 80)}
+            className="rounded-2xl border border-line bg-panel p-6 shadow-panel sm:p-8"
+          >
             <div className="flex items-center gap-3">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-accent/15 bg-accent-soft text-accent">
                 <UsersIcon className="h-[18px] w-[18px]" />
@@ -214,7 +219,10 @@ export default function SecurityPage() {
 
       <section className="border-b border-line bg-panel/60 py-20 sm:py-24">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-5 sm:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
-          <div className="order-2 min-w-0 rounded-2xl border border-line-strong bg-contrast p-6 font-mono text-xs text-on-contrast/75 shadow-card sm:p-7 lg:order-1">
+          <div
+            data-reveal=""
+            className="order-2 min-w-0 rounded-2xl border border-line-strong bg-contrast p-6 font-mono text-xs text-on-contrast/75 shadow-card sm:p-7 lg:order-1"
+          >
             <div className="flex items-center justify-between gap-3 border-b border-on-contrast/10 pb-4">
               <span className="text-[9px] uppercase tracking-[0.18em] text-on-contrast/45">
                 API key anatomy
@@ -248,7 +256,7 @@ export default function SecurityPage() {
             </p>
           </div>
 
-          <div className="order-1 lg:order-2">
+          <div data-reveal="" style={staggerDelay(1, 80)} className="order-1 lg:order-2">
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-accent">
               02 / API keys
             </p>
@@ -278,8 +286,12 @@ export default function SecurityPage() {
           aria-hidden="true"
           className="blueprint-grid-light blueprint-radial-fade pointer-events-none absolute inset-0 opacity-70"
         />
+        <div
+          aria-hidden="true"
+          className="ambient-float pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-accent/20 blur-3xl"
+        />
         <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[1fr_1fr] lg:gap-16">
-          <div>
+          <div data-reveal="">
             <SectionHeading
               tone="inverse"
               eyebrow="03 / Redirect integrity"
@@ -296,7 +308,11 @@ export default function SecurityPage() {
             </ul>
           </div>
 
-          <div className="min-w-0 rounded-2xl border border-on-contrast/15 bg-on-contrast/[0.04] p-2 backdrop-blur-sm">
+          <div
+            data-reveal=""
+            style={staggerDelay(1, 80)}
+            className="min-w-0 rounded-2xl border border-on-contrast/15 bg-on-contrast/[0.04] p-2 backdrop-blur-sm"
+          >
             <div className="overflow-hidden rounded-xl border border-on-contrast/10 bg-contrast/60">
               <div className="border-b border-on-contrast/10 px-4 py-3 font-mono text-[9px] uppercase tracking-[0.18em] text-on-contrast/45">
                 Redirect response ledger
@@ -331,13 +347,14 @@ export default function SecurityPage() {
       <section className="border-b border-line py-20 sm:py-24">
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
           <SectionHeading
+            reveal
             eyebrow="04 / Analytics privacy"
             title="Click counts, not cross-site profiles."
             description="Analytics exist to show what happened to a link — not to follow people around the web. Click processing is deliberately narrow."
           />
 
           <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-2">
-            <div className="bg-panel p-6 sm:p-8">
+            <div data-reveal="" className="bg-panel p-6 sm:p-8">
               <div className="flex items-center gap-2.5">
                 <ChartIcon className="h-4 w-4 text-accent" />
                 <h3 className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink">
@@ -358,7 +375,7 @@ export default function SecurityPage() {
                 ))}
               </ul>
             </div>
-            <div className="bg-panel p-6 sm:p-8">
+            <div data-reveal="" style={staggerDelay(1, 80)} className="bg-panel p-6 sm:p-8">
               <div className="flex items-center gap-2.5">
                 <LockIcon className="h-4 w-4 text-accent" />
                 <h3 className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink">
@@ -381,7 +398,7 @@ export default function SecurityPage() {
             </div>
           </div>
 
-          <p className="mt-4 text-xs leading-6 text-muted">
+          <p data-reveal="" className="mt-4 text-xs leading-6 text-muted">
             Service logs and operational metadata are handled separately to run and secure the
             service. See the{' '}
             <Link href="/privacy" className="font-medium text-accent hover:text-accent-strong">
@@ -395,17 +412,23 @@ export default function SecurityPage() {
       <section className="border-b border-line bg-panel/60 py-20 sm:py-24">
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
           <SectionHeading
+            reveal
             eyebrow="05 / Abuse & operations"
             title="Guardrails for running the service."
             description="Moderation, rate limiting, auditability, and operational checks are part of the same system."
           />
 
           <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-2">
-            {ABUSE_AND_OPS.map((item) => {
+            {ABUSE_AND_OPS.map((item, index) => {
               const Icon = item.icon;
 
               return (
-                <article key={item.title} className="bg-panel p-6 sm:p-7">
+                <article
+                  key={item.title}
+                  data-reveal=""
+                  style={staggerDelay(index, 70)}
+                  className="bg-panel p-6 sm:p-7"
+                >
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-accent/15 bg-accent-soft text-accent">
                     <Icon className="h-[18px] w-[18px]" />
                   </span>
@@ -416,7 +439,11 @@ export default function SecurityPage() {
             })}
           </div>
 
-          <div className="mt-10 flex flex-col gap-4 rounded-2xl border border-line bg-panel p-6 shadow-panel sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <div
+            data-reveal=""
+            style={staggerDelay(2, 70)}
+            className="mt-10 flex flex-col gap-4 rounded-2xl border border-line bg-panel p-6 shadow-panel sm:flex-row sm:items-center sm:justify-between sm:p-7"
+          >
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
                 Report a concern

@@ -1,6 +1,7 @@
 'use client';
 
 import type { AnalyticsPoint } from '@linkforge/contracts';
+import { chartDotDelay } from '@/lib/motion';
 
 const WIDTH = 720;
 const HEIGHT = 220;
@@ -27,7 +28,7 @@ function dateTicks(series: AnalyticsPoint[]): number[] {
 export function AnalyticsChart({ series }: { series: AnalyticsPoint[] }) {
   if (series.length === 0) {
     return (
-      <div className="flex h-56 items-center justify-center rounded-lg border border-dashed border-line-strong bg-panel/50 px-4 text-center text-sm text-muted">
+      <div className="motion-soft-in flex h-56 items-center justify-center rounded-lg border border-dashed border-line-strong bg-panel/50 px-4 text-center text-sm text-muted">
         No click activity in this range yet.
       </div>
     );
@@ -88,9 +89,13 @@ export function AnalyticsChart({ series }: { series: AnalyticsPoint[] }) {
         );
       })}
 
-      {areaPath ? <path d={areaPath} fill="currentColor" fillOpacity={0.08} /> : null}
+      {areaPath ? (
+        <path className="chart-area" d={areaPath} fill="currentColor" fillOpacity={0.08} />
+      ) : null}
 
       <path
+        className="chart-line"
+        pathLength={1}
         d={linePath}
         fill="none"
         stroke="currentColor"
@@ -101,9 +106,11 @@ export function AnalyticsChart({ series }: { series: AnalyticsPoint[] }) {
       />
 
       {points.length <= 31 ? (
-        points.map((point) => (
+        points.map((point, index) => (
           <circle
             key={point.date}
+            className="chart-dot"
+            style={chartDotDelay(index)}
             cx={point.x}
             cy={point.y}
             r={3}
@@ -119,6 +126,8 @@ export function AnalyticsChart({ series }: { series: AnalyticsPoint[] }) {
         ))
       ) : (
         <circle
+          className="chart-dot"
+          style={chartDotDelay(4)}
           cx={points[points.length - 1]?.x}
           cy={points[points.length - 1]?.y}
           r={3}

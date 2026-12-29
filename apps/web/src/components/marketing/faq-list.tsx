@@ -23,7 +23,7 @@ export function FaqList({
             <span>{item.question}</span>
             <span
               aria-hidden="true"
-              className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line bg-canvas font-mono text-xs text-muted transition-transform group-open:rotate-45 group-open:border-accent/30 group-open:bg-accent-soft group-open:text-accent"
+              className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line bg-canvas font-mono text-xs text-muted transition-[rotate,background-color,border-color,color] duration-200 ease-out group-open:rotate-45 group-open:border-accent/30 group-open:bg-accent-soft group-open:text-accent"
             >
               +
             </span>

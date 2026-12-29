@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { ApiClientError } from '@/lib/api-client';
+import { staggerDelay } from '@/lib/motion';
 import { AnalyticsChart } from './analytics-chart';
 import { useWorkspaceAnalytics } from './queries';
 import { AnalyticsRangeSelector } from './range-selector';
@@ -21,10 +22,15 @@ export function WorkspaceAnalytics({ workspaceId }: { workspaceId: string | unde
   const [days, setDays] = useState<AnalyticsRangeDays>(30);
   const analytics = useWorkspaceAnalytics(workspaceId, days);
   const data = analytics.data;
+  const series = data?.series ?? [];
+  const chartKey = data
+    ? `${data.totalClicks}-${series.length}-${series[0]?.date ?? ''}-${series[series.length - 1]?.date ?? ''}`
+    : 'pending';
 
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr]">
       <article
+        data-reveal=""
         className="min-w-0 rounded-2xl border border-line bg-panel p-5 shadow-panel sm:p-6"
         aria-busy={analytics.isFetching}
       >
@@ -42,7 +48,10 @@ export function WorkspaceAnalytics({ workspaceId }: { workspaceId: string | unde
         </div>
 
         <div className="mt-6 flex flex-wrap items-end gap-x-4 gap-y-2">
-          <p className="font-mono text-4xl font-semibold tabular-nums tracking-[-0.05em]">
+          <p
+            key={chartKey}
+            className="motion-pop font-mono text-4xl font-semibold tabular-nums tracking-[-0.05em]"
+          >
             {analytics.isPending ? '…' : numberFormat.format(data?.totalClicks ?? 0)}
           </p>
           <p className="pb-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
@@ -57,12 +66,16 @@ export function WorkspaceAnalytics({ workspaceId }: { workspaceId: string | unde
           ) : analytics.isPending ? (
             <div className="h-56 animate-pulse rounded-lg bg-line/60" />
           ) : (
-            <AnalyticsChart series={data?.series ?? []} />
+            <AnalyticsChart key={chartKey} series={series} />
           )}
         </div>
       </article>
 
-      <article className="min-w-0 rounded-2xl border border-line bg-panel p-5 shadow-panel sm:p-6">
+      <article
+        data-reveal=""
+        style={staggerDelay(1, 80)}
+        className="min-w-0 rounded-2xl border border-line bg-panel p-5 shadow-panel sm:p-6"
+      >
         <div>
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">Ranking</p>
           <h2 className="mt-1 text-base font-semibold tracking-[-0.015em]">Top links</h2>
@@ -80,9 +93,14 @@ export function WorkspaceAnalytics({ workspaceId }: { workspaceId: string | unde
             ))}
           </div>
         ) : data && data.topLinks.length > 0 ? (
-          <ol className="mt-5 divide-y divide-line">
+          <ol key={chartKey} className="mt-5 divide-y divide-line">
             {data.topLinks.map((link, index) => (
-              <li key={link.linkId} className="flex items-center gap-3 py-3">
+              <li
+                key={link.linkId}
+                data-reveal=""
+                style={staggerDelay(index, 45)}
+                className="flex items-center gap-3 py-3"
+              >
                 <span className="w-5 font-mono text-[11px] tabular-nums text-muted">
                   {String(index + 1).padStart(2, '0')}
                 </span>
@@ -102,7 +120,7 @@ export function WorkspaceAnalytics({ workspaceId }: { workspaceId: string | unde
             ))}
           </ol>
         ) : (
-          <div className="mt-8 rounded-xl border border-dashed border-line-strong bg-canvas/40 px-4 py-8 text-center">
+          <div className="motion-pop mt-8 rounded-xl border border-dashed border-line-strong bg-canvas/40 px-4 py-8 text-center">
             <p className="text-sm font-medium">No clicks yet</p>
             <p className="mx-auto mt-1 max-w-xs text-sm leading-6 text-muted">
               Share a short link to start collecting daily click analytics.

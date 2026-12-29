@@ -16,7 +16,14 @@ export function CtaBand({
         aria-hidden="true"
         className="blueprint-grid-light blueprint-radial-fade pointer-events-none absolute inset-0 opacity-70"
       />
-      <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-16 sm:px-8 sm:py-20 lg:flex-row lg:items-end lg:justify-between">
+      <div
+        aria-hidden="true"
+        className="ambient-float pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-accent/20 blur-3xl"
+      />
+      <div
+        data-reveal=""
+        className="relative mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-16 sm:px-8 sm:py-20 lg:flex-row lg:items-end lg:justify-between"
+      >
         <div className="max-w-2xl">
           <Eyebrow tone="inverse">{eyebrow}</Eyebrow>
           <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-0.035em] text-balance sm:text-5xl">

@@ -32,6 +32,13 @@
   --shadow-control: 0 1px 2px rgba(20, 22, 26, 0.08);
   --shadow-card: 0 1px 2px rgba(20, 22, 26, 0.04), 0 22px 60px -28px rgba(20, 22, 26, 0.22);
   --shadow-panel: 0 1px 2px rgba(20, 22, 26, 0.04), 0 12px 36px -20px rgba(20, 22, 26, 0.16);
+  --shadow-header: 0 1px 2px rgba(20, 22, 26, 0.04), 0 16px 36px -28px rgba(20, 22, 26, 0.42);
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-slow: 420ms;
+  --motion-page: 440ms;
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html.dark {
@@ -57,6 +64,7 @@ html.dark {
   --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.45);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 64px -28px rgba(0, 0, 0, 0.7);
   --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 40px -20px rgba(0, 0, 0, 0.55);
+  --shadow-header: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -28px rgba(0, 0, 0, 0.85);
 }
 
 @layer base {
@@ -75,9 +83,24 @@ html.dark {
     color: var(--color-on-accent);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
+  details {
+    interpolate-size: allow-keywords;
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    details::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size var(--motion-base) var(--ease-out-quart),
+        opacity var(--motion-fast) ease,
+        content-visibility var(--motion-base) allow-discrete;
+    }
+
+    details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
     }
   }
 }
@@ -115,6 +138,335 @@ html.dark {
 
   .shadow-panel {
     box-shadow: var(--shadow-panel);
+  }
+
+  .shadow-header {
+    box-shadow: var(--shadow-header);
+  }
+
+  .route-enter {
+    animation: lf-route-enter var(--motion-page) var(--ease-out-quart) both;
+  }
+
+  .motion-pop {
+    animation: lf-pop-in 320ms var(--ease-out-expo) both;
+  }
+
+  .motion-soft-in {
+    animation: lf-soft-in var(--motion-base) var(--ease-out-quart) both;
+  }
+
+  .motion-alert {
+    animation: lf-alert-in var(--motion-base) var(--ease-out-quart) both;
+  }
+
+  .motion-card {
+    transition:
+      transform var(--motion-base) var(--ease-out-quart),
+      border-color var(--motion-base) ease,
+      background-color var(--motion-base) ease,
+      box-shadow var(--motion-base) ease;
+  }
+
+  .motion-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .pressable:hover {
+    transform: translateY(-1px);
+  }
+
+  .pressable:active {
+    transform: translateY(0) scale(0.985);
+  }
+
+  .stagger-item {
+    animation: lf-soft-in var(--motion-base) var(--ease-out-quart) both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  .ambient-float {
+    animation: lf-ambient-float 14s ease-in-out infinite alternate;
+  }
+
+  .eyebrow-rule {
+    transform-origin: left center;
+    animation: lf-line-grow 420ms var(--ease-out-expo) both;
+  }
+
+  .hero-underline {
+    transform-origin: left center;
+    animation: lf-line-grow 700ms var(--ease-out-expo) 180ms both;
+  }
+
+  .nav-indicator {
+    transform-origin: center;
+    animation: lf-indicator-in 260ms var(--ease-out-expo) both;
+  }
+
+  .live-dot {
+    position: relative;
+  }
+
+  .live-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: inherit;
+    opacity: 0;
+    animation: lf-ping 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  .loading-sweep {
+    animation: lf-loading-sweep 1.1s var(--ease-out-quart) infinite;
+  }
+
+  .bar-grow {
+    transform-origin: bottom;
+    animation: lf-bar-rise 620ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--bar-index, 0) * 55ms + 140ms);
+  }
+
+  .bar-fill {
+    transform-origin: left;
+    animation: lf-fill-x 760ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--bar-index, 0) * 90ms + 180ms);
+  }
+
+  .chart-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: lf-draw 900ms var(--ease-out-quart) 160ms both;
+  }
+
+  .chart-area {
+    animation: lf-fade-in 700ms ease-out 360ms both;
+  }
+
+  .chart-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lf-dot-in 320ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--dot-index, 0) * 18ms + 720ms);
+  }
+
+  .badge-pop {
+    animation: lf-pop-in 240ms var(--ease-out-expo) both;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .js [data-reveal] {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    .js [data-reveal][data-revealed] {
+      animation: lf-reveal-up 560ms var(--ease-out-expo) both;
+      animation-delay: var(--reveal-delay, 0ms);
+    }
+
+    .js [data-reveal]:not([data-revealed]) .bar-grow,
+    .js [data-reveal]:not([data-revealed]) .bar-fill,
+    .js [data-reveal]:not([data-revealed]) .chart-line,
+    .js [data-reveal]:not([data-revealed]) .chart-area,
+    .js [data-reveal]:not([data-revealed]) .chart-dot,
+    .js [data-reveal]:not([data-revealed]) .stagger-item,
+    .js [data-reveal]:not([data-revealed]) .motion-pop,
+    .js [data-reveal]:not([data-revealed]) .motion-soft-in,
+    .js [data-reveal]:not([data-revealed]) .motion-alert,
+    .js [data-reveal]:not([data-revealed]) .badge-pop,
+    .js [data-reveal]:not([data-revealed]) .eyebrow-rule,
+    .js [data-reveal]:not([data-revealed]) .live-dot::after {
+      animation-play-state: paused;
+    }
+  }
+}
+
+@keyframes lf-route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lf-reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lf-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lf-soft-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lf-alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lf-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lf-bar-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes lf-fill-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes lf-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lf-dot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes lf-line-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes lf-indicator-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes lf-ambient-float {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-18px, 22px, 0) scale(1.06);
+  }
+}
+
+@keyframes lf-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  75%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes lf-loading-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(220%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .motion-card:hover,
+  .pressable:hover,
+  .pressable:active {
+    transform: none !important;
+  }
+}
+
+@media print {
+  .js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

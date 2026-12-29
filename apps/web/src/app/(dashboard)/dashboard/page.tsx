@@ -12,6 +12,7 @@ import { LinkStatusBadge } from '@/features/links/link-status-badge';
 import { useLinks } from '@/features/links/queries';
 import { useAccount, useActiveWorkspace, useWorkspace } from '@/features/workspaces/queries';
 import { ApiClientError } from '@/lib/api-client';
+import { staggerDelay } from '@/lib/motion';
 
 function roleLabel(role: string): string {
   return role.charAt(0).toUpperCase() + role.slice(1);
@@ -110,14 +111,14 @@ export default function DashboardPage() {
         aria-label="Workspace summary"
         className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4"
       >
-        <article className="bg-panel p-5 sm:p-6">
+        <article data-reveal="" className="bg-panel p-5 sm:p-6">
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Workspace</p>
           <p className="mt-3 truncate text-xl font-semibold tracking-[-0.03em]">
             {workspace?.name ?? 'Provisioning'}
           </p>
           <p className="mt-1.5 font-mono text-xs text-muted">/{workspace?.slug ?? 'pending'}</p>
         </article>
-        <article className="bg-panel p-5 sm:p-6">
+        <article data-reveal="" style={staggerDelay(1, 60)} className="bg-panel p-5 sm:p-6">
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Links</p>
           <p className="mt-3 font-mono text-2xl font-semibold tabular-nums tracking-[-0.04em]">
             {links.isPending ? '…' : totalLinks}
@@ -126,14 +127,14 @@ export default function DashboardPage() {
             {totalLinks === 1 ? 'Short link' : 'Short links'} in this workspace
           </p>
         </article>
-        <article className="bg-panel p-5 sm:p-6">
+        <article data-reveal="" style={staggerDelay(2, 60)} className="bg-panel p-5 sm:p-6">
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Your role</p>
           <p className="mt-3 text-xl font-semibold tracking-[-0.03em]">
             {workspace ? roleLabel(workspace.role) : '-'}
           </p>
           <p className="mt-1.5 text-xs leading-5 text-muted">Server-enforced permissions</p>
         </article>
-        <article className="bg-panel p-5 sm:p-6">
+        <article data-reveal="" style={staggerDelay(3, 60)} className="bg-panel p-5 sm:p-6">
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Plan</p>
           <p className="mt-3 text-xl font-semibold tracking-[-0.03em]">
             {workspace?.plan ?? 'Free'}
@@ -147,7 +148,10 @@ export default function DashboardPage() {
       <WorkspaceAnalytics workspaceId={workspace?.id} />
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr]">
-        <article className="min-w-0 overflow-hidden rounded-2xl border border-line bg-panel shadow-panel">
+        <article
+          data-reveal=""
+          className="min-w-0 overflow-hidden rounded-2xl border border-line bg-panel shadow-panel"
+        >
           <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
@@ -175,7 +179,7 @@ export default function DashboardPage() {
               ))}
             </div>
           ) : recentLinks.length === 0 ? (
-            <div className="px-6 py-12 text-center">
+            <div className="motion-pop px-6 py-12 text-center">
               <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-accent/20 bg-accent-soft text-accent">
                 <LinkIcon className="h-[18px] w-[18px]" />
               </span>
@@ -195,8 +199,13 @@ export default function DashboardPage() {
             </div>
           ) : (
             <ul className="divide-y divide-line">
-              {recentLinks.map((link) => (
-                <li key={link.id} className="flex items-center gap-3 px-5 py-4 sm:gap-4 sm:px-6">
+              {recentLinks.map((link, index) => (
+                <li
+                  key={link.id}
+                  data-reveal=""
+                  style={staggerDelay(index, 45)}
+                  className="flex items-center gap-3 px-5 py-4 sm:gap-4 sm:px-6"
+                >
                   <div className="min-w-0 flex-1">
                     <Link
                       href={`/dashboard/links/${link.id}`}
@@ -222,7 +231,11 @@ export default function DashboardPage() {
           )}
         </article>
 
-        <article className="min-w-0 rounded-2xl border border-line bg-panel p-5 shadow-panel sm:p-6">
+        <article
+          data-reveal=""
+          style={staggerDelay(1, 80)}
+          className="min-w-0 rounded-2xl border border-line bg-panel p-5 shadow-panel sm:p-6"
+        >
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">Setup</p>
           <h2 className="mt-1 text-base font-semibold tracking-[-0.015em]">Onboarding checklist</h2>
           <p className="mt-1 text-sm leading-6 text-muted">
@@ -231,7 +244,11 @@ export default function DashboardPage() {
 
           <ol className="mt-5 space-y-4">
             {checklist.map((item, index) => (
-              <li key={item.title} className="flex gap-3">
+              <li
+                key={item.title}
+                style={staggerDelay(index, 60)}
+                className="stagger-item flex gap-3"
+              >
                 <span
                   aria-hidden="true"
                   className={
