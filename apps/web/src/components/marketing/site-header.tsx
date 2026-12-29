@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { BrandLockup } from '@/components/brand-mark';
 import { ActionLink } from '@/components/marketing/action-link';
 import { CloseIcon, MenuIcon } from '@/components/marketing/icons';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { cn } from '@/lib/cn';
 
 const NAV_ITEMS = [
@@ -21,6 +22,22 @@ export function SiteHeader() {
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-line/80 bg-canvas/85 backdrop-blur-md">
@@ -48,6 +65,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-1.5 md:flex">
+          <ThemeToggle className="mr-1" />
           <Link
             href="/sign-in"
             className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-ink/5 hover:text-ink"
@@ -59,16 +77,19 @@ export function SiteHeader() {
           </ActionLink>
         </div>
 
-        <button
-          type="button"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-panel text-ink transition-colors hover:border-ink/30 md:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? <CloseIcon className="h-4 w-4" /> : <MenuIcon className="h-4 w-4" />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-panel text-ink transition-colors hover:border-ink/30"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <CloseIcon className="h-4 w-4" /> : <MenuIcon className="h-4 w-4" />}
+          </button>
+        </div>
       </div>
 
       {open ? (

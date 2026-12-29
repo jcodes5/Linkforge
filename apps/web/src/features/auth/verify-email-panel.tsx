@@ -35,6 +35,14 @@ export function VerifyEmailPanel({
 }) {
   const router = useRouter();
   const destination = safeRedirectPath(redirectTo);
+  const signInHref =
+    destination === '/dashboard'
+      ? '/sign-in'
+      : `/sign-in?redirect=${encodeURIComponent(destination)}`;
+  const signUpHref =
+    destination === '/dashboard'
+      ? '/sign-up'
+      : `/sign-up?redirect=${encodeURIComponent(destination)}`;
   const [email, setEmail] = useState(initialEmail ?? '');
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(callbackError ?? null);
@@ -70,11 +78,6 @@ export function VerifyEmailPanel({
   }
 
   if (verified) {
-    const signInHref =
-      destination === '/dashboard'
-        ? '/sign-in'
-        : `/sign-in?redirect=${encodeURIComponent(destination)}`;
-
     return (
       <div className="space-y-5">
         <AuthHeading
@@ -97,7 +100,7 @@ export function VerifyEmailPanel({
       <AuthHeading
         eyebrow="Email verification"
         title="Check your email"
-        description="Verify your email before signing in. If the message has not arrived, request another link."
+        description="Verify your email before signing in. If it has not arrived, you can send another link."
       />
 
       {error ? <Alert tone="error">{error}</Alert> : null}
@@ -129,8 +132,12 @@ export function VerifyEmailPanel({
 
       <p className="text-center text-sm text-muted">
         Already verified?{' '}
-        <Link href="/sign-in" className="font-semibold text-accent hover:text-accent-strong">
+        <Link href={signInHref} className="font-semibold text-accent hover:text-accent-strong">
           Sign in
+        </Link>
+        {' · '}
+        <Link href={signUpHref} className="font-semibold text-accent hover:text-accent-strong">
+          Create an account
         </Link>
       </p>
     </div>

@@ -7,14 +7,22 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { destinationHost } from '@/features/links/format';
 import { authClient } from '@/lib/auth-client';
 import { safeRedirectPath } from '@/lib/navigation';
+import { destinationUrlFromPath, normalizeDestinationUrl } from '@/lib/quick-shorten';
 import { authErrorMessage } from './auth-errors';
 import { AuthHeading } from './auth-heading';
 
 export function SignInForm({ redirectTo }: { redirectTo?: string }) {
   const router = useRouter();
   const destination = safeRedirectPath(redirectTo);
+  const pendingLink = normalizeDestinationUrl(destinationUrlFromPath(destination) ?? '');
+  const pendingHost = pendingLink ? destinationHost(pendingLink) : null;
+  const signUpHref =
+    redirectTo && destination !== '/dashboard'
+      ? `/sign-up?redirect=${encodeURIComponent(destination)}`
+      : '/sign-up';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -47,13 +55,29 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
     }
   }
 
+  const verifyHrefParams = new URLSearchParams({ email });
+  if (destination !== '/dashboard') {
+    verifyHrefParams.set('redirect', destination);
+  }
+  const verifyHref = `/verify-email?${verifyHrefParams.toString()}`;
+
   return (
     <form className="space-y-5" onSubmit={handleSubmit} noValidate>
       <AuthHeading
-        eyebrow="Account access"
-        title="Welcome back"
-        description="Sign in to manage your short links and workspace."
+        eyebrow={pendingHost ? 'Almost there' : 'Welcome back'}
+        title={pendingHost ? 'Sign in to finish your link' : 'Welcome back'}
+        description={
+          pendingHost
+            ? "Sign in and we'll take you straight to your link."
+            : 'Sign in to see and manage your short links.'
+        }
       />
+
+      {pendingHost ? (
+        <Alert tone="info">
+          Your link is waiting ({pendingHost}). Sign in to finish setting it up.
+        </Alert>
+      ) : null}
 
       {error ? (
         <Alert tone="error">
@@ -61,10 +85,7 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
           {needsVerification ? (
             <>
               {' '}
-              <Link
-                href={`/verify-email?email=${encodeURIComponent(email)}`}
-                className="font-semibold underline"
-              >
+              <Link href={verifyHref} className="font-semibold underline">
                 Resend the verification email
               </Link>
               .
@@ -112,7 +133,7 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
 
       <p className="text-center text-sm text-muted">
         New to LinkForge?{' '}
-        <Link href="/sign-up" className="font-semibold text-accent hover:text-accent-strong">
+        <Link href={signUpHref} className="font-semibold text-accent hover:text-accent-strong">
           Create an account
         </Link>
       </p>

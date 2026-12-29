@@ -16,13 +16,13 @@ export function Eyebrow({
     <p
       className={cn(
         'flex items-center gap-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.2em]',
-        tone === 'inverse' ? 'text-canvas/60' : 'text-accent',
+        tone === 'inverse' ? 'text-on-contrast/60' : 'text-accent',
         className,
       )}
     >
       <span
         aria-hidden="true"
-        className={cn('h-px w-6', tone === 'inverse' ? 'bg-canvas/35' : 'bg-accent/40')}
+        className={cn('h-px w-6', tone === 'inverse' ? 'bg-on-contrast/35' : 'bg-accent/40')}
       />
       {children}
     </p>
@@ -56,7 +56,7 @@ export function SectionHeading({
       <h2
         className={cn(
           'mt-4 text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-balance sm:text-4xl lg:text-[2.75rem]',
-          tone === 'inverse' ? 'text-canvas' : 'text-ink',
+          tone === 'inverse' ? 'text-on-contrast' : 'text-ink',
         )}
       >
         {title}
@@ -65,7 +65,7 @@ export function SectionHeading({
         <p
           className={cn(
             'mt-4 text-sm leading-7 sm:text-base sm:leading-8',
-            tone === 'inverse' ? 'text-canvas/65' : 'text-muted',
+            tone === 'inverse' ? 'text-on-contrast/65' : 'text-muted',
           )}
         >
           {description}

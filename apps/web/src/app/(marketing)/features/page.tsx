@@ -21,21 +21,21 @@ import { Eyebrow, SectionHeading } from '@/components/marketing/section';
 export const metadata: Metadata = {
   title: 'Features',
   description:
-    'Link management, 7/30/90-day analytics, role-aware workspaces, scoped API keys, and abuse controls built into LinkForge.',
+    'Short links, click counts for 7, 30, or 90 days, simple team roles, API keys, and abuse reporting — all in LinkForge.',
   alternates: { canonical: '/features' },
   openGraph: {
     title: 'Features · LinkForge',
     description:
-      'Link management, analytics, workspace roles, scoped API keys, and abuse controls built into LinkForge.',
+      'Short links, click counts, team roles, API keys, and abuse reporting — all in LinkForge.',
     url: '/features',
   },
 };
 
 const FEATURE_INDEX = [
-  { number: '01', href: '#links', label: 'Link management' },
-  { number: '02', href: '#analytics', label: 'Click analytics' },
-  { number: '03', href: '#workspaces', label: 'Workspaces & roles' },
-  { number: '04', href: '#api', label: 'Developer API' },
+  { number: '01', href: '#links', label: 'Links' },
+  { number: '02', href: '#analytics', label: 'Click counts' },
+  { number: '03', href: '#workspaces', label: 'Team access' },
+  { number: '04', href: '#api', label: 'API access' },
 ];
 
 const ROLE_ROWS: Array<{
@@ -147,17 +147,17 @@ export default function FeaturesPage() {
         />
         <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:py-24">
           <div>
-            <Eyebrow>Product</Eyebrow>
+            <Eyebrow>Features</Eyebrow>
             <h1 className="mt-5 max-w-2xl text-4xl font-semibold leading-[1.04] tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
-              Short links, with the controls to match.
+              Everything you need to share and track links.
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
-              LinkForge combines link operations, team access, measurement, and a scoped developer
-              API in one focused workspace. Here is what is implemented today.
+              Create short links, see how many people click them, and decide who on your team can
+              help. You can also connect other tools with an API key. Here is what you can do today.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ActionLink href="/sign-up" withArrow>
-                Create your workspace
+                Create your account
               </ActionLink>
               <ActionLink href="/faq" variant="secondary">
                 Read the FAQ
@@ -270,15 +270,15 @@ export default function FeaturesPage() {
               />
             </div>
 
-            <div className="mt-7 rounded-xl border border-line bg-ink p-4 font-mono text-[11px] leading-6 text-canvas/75 shadow-panel">
-              <p className="text-canvas/40"># Workspace totals and top links</p>
-              <p className="mt-1 break-all text-canvas">
-                <span className="text-accent">GET</span>{' '}
+            <div className="mt-7 rounded-xl border border-contrast bg-contrast p-4 font-mono text-[11px] leading-6 text-on-contrast/75 shadow-panel">
+              <p className="text-on-contrast/40"># Workspace totals and top links</p>
+              <p className="mt-1 break-all text-on-contrast">
+                <span className="text-contrast-accent">GET</span>{' '}
                 /v1/workspaces/:workspaceId/analytics?days=30
               </p>
-              <p className="mt-3 text-canvas/40"># Single link trend series</p>
-              <p className="mt-1 break-all text-canvas">
-                <span className="text-accent">GET</span>{' '}
+              <p className="mt-3 text-on-contrast/40"># Single link trend series</p>
+              <p className="mt-1 break-all text-on-contrast">
+                <span className="text-contrast-accent">GET</span>{' '}
                 /v1/workspaces/:workspaceId/analytics/links/:linkId?days=90
               </p>
             </div>
@@ -381,27 +381,27 @@ export default function FeaturesPage() {
             </p>
           </div>
 
-          <figure className="min-w-0 overflow-hidden rounded-2xl border border-line-strong bg-ink shadow-card">
-            <div className="flex items-center justify-between gap-3 border-b border-canvas/10 px-5 py-3.5">
-              <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-canvas/50">
+          <figure className="min-w-0 overflow-hidden rounded-2xl border border-line-strong bg-contrast shadow-card">
+            <div className="flex items-center justify-between gap-3 border-b border-on-contrast/10 px-5 py-3.5">
+              <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-on-contrast/50">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
                 Request
               </span>
-              <span className="rounded-full border border-canvas/15 px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-canvas/60">
+              <span className="rounded-full border border-on-contrast/15 px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-on-contrast/60">
                 Bearer auth
               </span>
             </div>
-            <pre className="overflow-x-auto p-5 font-mono text-[11px] leading-6 text-canvas/80 sm:text-xs">
+            <pre className="overflow-x-auto p-5 font-mono text-[11px] leading-6 text-on-contrast/80 sm:text-xs">
               <code>
-                <span className="text-accent">curl</span> -X POST \{'\n'}{' '}
+                <span className="text-contrast-accent">curl</span> -X POST \{'\n'}{' '}
                 https://api.linkforge-shortner.website/v1/workspaces/$WORKSPACE_ID/links \{'\n'} -H{' '}
-                <span className="text-canvas">
+                <span className="text-on-contrast">
                   &quot;Authorization: Bearer $LINKFORGE_API_KEY&quot;
                 </span>{' '}
                 \{'\n'} -H{' '}
-                <span className="text-canvas">&quot;Content-Type: application/json&quot;</span> \
-                {'\n'} -d{' '}
-                <span className="text-canvas">
+                <span className="text-on-contrast">&quot;Content-Type: application/json&quot;</span>{' '}
+                \{'\n'} -d{' '}
+                <span className="text-on-contrast">
                   &apos;{'{'}
                   {'\n'} &quot;destinationUrl&quot;: &quot;https://docs.example.com/launch&quot;,
                   {'\n'} &quot;shortCode&quot;: &quot;launch-2026&quot;,
@@ -410,7 +410,7 @@ export default function FeaturesPage() {
                 </span>
               </code>
             </pre>
-            <figcaption className="border-t border-canvas/10 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.14em] text-canvas/40">
+            <figcaption className="border-t border-on-contrast/10 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.14em] text-on-contrast/40">
               Response envelope: 201 Created · data.shortUrl
             </figcaption>
           </figure>
@@ -463,9 +463,9 @@ export default function FeaturesPage() {
       </section>
 
       <CtaBand
-        eyebrow="Try it"
-        title="Start with one workspace and your first link."
-        description="Create an account, verify your email, and use the dashboard or API right away. Invite teammates when you are ready to share the work."
+        eyebrow="Ready when you are"
+        title="Try it with your next link."
+        description="Create a free account, verify your email, and your own workspace is ready to go. Invite teammates whenever you like."
       />
     </>
   );

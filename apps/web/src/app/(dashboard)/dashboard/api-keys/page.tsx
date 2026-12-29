@@ -345,19 +345,19 @@ export default function ApiKeysPage() {
             </form>
 
             {createdKey ? (
-              <div className="mt-5 rounded-xl border border-ink bg-ink p-4 text-canvas sm:p-5">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-canvas/50">
+              <div className="mt-5 rounded-xl border border-contrast bg-contrast p-4 text-on-contrast sm:p-5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-on-contrast/50">
                   One-time secret
                 </p>
-                <p className="mt-1 text-sm font-semibold text-canvas">
+                <p className="mt-1 text-sm font-semibold text-on-contrast">
                   API key created: {createdKey.apiKey.name}
                 </p>
-                <p className="mt-1 text-xs leading-5 text-canvas/65">
+                <p className="mt-1 text-xs leading-5 text-on-contrast/65">
                   Copy this key now. For security, it will not be shown again after you leave or
                   refresh this page.
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <code className="min-w-0 flex-1 break-all rounded-lg border border-canvas/15 bg-canvas/[0.06] px-3 py-2 font-mono text-xs text-canvas">
+                  <code className="min-w-0 flex-1 break-all rounded-lg border border-on-contrast/15 bg-on-contrast/[0.06] px-3 py-2 font-mono text-xs text-on-contrast">
                     {createdKey.key}
                   </code>
                   <Button
@@ -591,12 +591,12 @@ export default function ApiKeysPage() {
               </p>
             </div>
 
-            <div className="mt-4 overflow-hidden rounded-xl border border-ink bg-ink">
-              <div className="flex items-center justify-between gap-3 border-b border-canvas/10 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-canvas/45">
+            <div className="mt-4 overflow-hidden rounded-xl border border-contrast bg-contrast">
+              <div className="flex items-center justify-between gap-3 border-b border-on-contrast/10 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-on-contrast/45">
                 <span>Example request</span>
                 <span>curl</span>
               </div>
-              <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-canvas/85">
+              <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-on-contrast/85">
                 {`curl -H "Authorization: Bearer $LINKFORGE_API_KEY" \\
   "${API_BASE_URL}/v1/workspaces/${workspace.id}/links"`}
               </pre>

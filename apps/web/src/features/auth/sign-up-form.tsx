@@ -7,8 +7,10 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { destinationHost } from '@/features/links/format';
 import { authClient } from '@/lib/auth-client';
 import { safeRedirectPath } from '@/lib/navigation';
+import { destinationUrlFromPath, normalizeDestinationUrl } from '@/lib/quick-shorten';
 import { authErrorMessage } from './auth-errors';
 import { AuthHeading } from './auth-heading';
 
@@ -33,6 +35,12 @@ function verifyPath(email: string, destination: string, verified = false): strin
 export function SignUpForm({ redirectTo }: { redirectTo?: string }) {
   const router = useRouter();
   const destination = safeRedirectPath(redirectTo);
+  const pendingLink = normalizeDestinationUrl(destinationUrlFromPath(destination) ?? '');
+  const pendingHost = pendingLink ? destinationHost(pendingLink) : null;
+  const signInHref =
+    redirectTo && destination !== '/dashboard'
+      ? `/sign-in?redirect=${encodeURIComponent(destination)}`
+      : '/sign-in';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -72,10 +80,21 @@ export function SignUpForm({ redirectTo }: { redirectTo?: string }) {
   return (
     <form className="space-y-5" onSubmit={handleSubmit} noValidate>
       <AuthHeading
-        eyebrow="New workspace"
+        eyebrow={pendingHost ? 'Almost there' : 'New account'}
         title="Create your account"
-        description="Your personal workspace is created automatically after registration."
+        description={
+          pendingHost
+            ? 'Create a free account to finish your short link. It only takes a couple of minutes.'
+            : "It's free and takes about a minute. We'll set up a private workspace for your links automatically."
+        }
       />
+
+      {pendingHost ? (
+        <Alert tone="info">
+          Your link is ready to finish. After you verify your email and sign in, we&apos;ll take you
+          straight to it (<span className="font-mono text-xs">{pendingHost}</span>).
+        </Alert>
+      ) : null}
 
       {error ? <Alert tone="error">{error}</Alert> : null}
 
@@ -127,7 +146,7 @@ export function SignUpForm({ redirectTo }: { redirectTo?: string }) {
 
       <p className="text-center text-sm text-muted">
         Already have an account?{' '}
-        <Link href="/sign-in" className="font-semibold text-accent hover:text-accent-strong">
+        <Link href={signInHref} className="font-semibold text-accent hover:text-accent-strong">
           Sign in
         </Link>
       </p>

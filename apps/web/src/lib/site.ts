@@ -5,7 +5,7 @@ export const SITE_URL = (
 export const SITE_NAME = 'LinkForge';
 
 export const SITE_DESCRIPTION =
-  'Create, govern, and measure short links for your team with workspace roles, scoped API keys, and privacy-conscious analytics.';
+  'Turn long web addresses into short links you can share anywhere. See how many people click them and manage who on your team can help.';
 
 export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? 'support@linkforge.example';
 

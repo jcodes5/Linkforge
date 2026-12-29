@@ -47,7 +47,10 @@ function FooterColumn({
       <ul className="mt-4 space-y-2.5">
         {links.map((link) => (
           <li key={link.href}>
-            <Link href={link.href} className="text-sm text-muted transition-colors hover:text-ink">
+            <Link
+              href={link.href}
+              className="text-sm text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+            >
               {link.label}
             </Link>
           </li>
@@ -73,16 +76,16 @@ export function SiteFooter() {
           <div>
             <BrandLockup />
             <p className="mt-4 max-w-xs text-sm leading-6 text-muted">
-              Short links, forged for clarity and control. Dependable redirects, role-aware
-              workspaces, and privacy-conscious analytics for teams.
+              Turn long links into short ones you can share anywhere — and see how many people click
+              them. Free to use, with simple controls for teams.
             </p>
             <div className="mt-6">
-              <FooterHeading>Report a suspicious link</FooterHeading>
+              <FooterHeading>See a suspicious link?</FooterHeading>
               <Link
                 href="/report-abuse"
                 className="mt-2 inline-flex text-sm font-semibold text-accent transition-colors hover:text-accent-strong"
               >
-                Use the abuse reporting form
+                Report it here
               </Link>
             </div>
           </div>
@@ -95,7 +98,7 @@ export function SiteFooter() {
         <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} LinkForge. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            <span>Session-only cookies. No ad trackers.</span>
+            <span>Only essential cookies. No ad trackers.</span>
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
               className="font-medium text-accent transition-colors hover:text-accent-strong"

@@ -18,13 +18,11 @@ import { SUPPORT_EMAIL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Security',
-  description:
-    'How LinkForge protects workspace access, API keys, redirects, click analytics, and abuse reporting.',
+  description: 'How LinkForge keeps your account, short links, click counts, and API keys safe.',
   alternates: { canonical: '/security' },
   openGraph: {
     title: 'Security · LinkForge',
-    description:
-      'How LinkForge protects workspace access, API keys, redirects, click analytics, and abuse reporting.',
+    description: 'How LinkForge keeps your account, short links, click counts, and API keys safe.',
     url: '/security',
   },
 };
@@ -97,21 +95,20 @@ export default function SecurityPage() {
         />
         <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-24">
           <div>
-            <Eyebrow>Security & governance</Eyebrow>
+            <Eyebrow>Security</Eyebrow>
             <h1 className="mt-5 max-w-2xl text-4xl font-semibold leading-[1.04] tracking-[-0.04em] text-balance sm:text-5xl lg:text-6xl">
-              Designed for control, not just convenience.
+              Built to keep your links and account safe.
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
-              A short link is an entry point to your brand and your team&apos;s work. LinkForge
-              treats access control, key handling, redirect integrity, and privacy as core product
-              behavior.
+              A short link is a doorway to your brand and your team&apos;s work. Here is how
+              LinkForge protects your account, your links, and the people who click them.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ActionLink href="/sign-up" withArrow>
-                Create a workspace
+                Create your account
               </ActionLink>
               <ActionLink href="/faq" variant="secondary">
-                Security and product FAQ
+                Read the FAQ
               </ActionLink>
             </div>
           </div>
@@ -217,36 +214,36 @@ export default function SecurityPage() {
 
       <section className="border-b border-line bg-panel/60 py-20 sm:py-24">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-5 sm:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
-          <div className="order-2 min-w-0 rounded-2xl border border-line-strong bg-ink p-6 font-mono text-xs text-canvas/75 shadow-card sm:p-7 lg:order-1">
-            <div className="flex items-center justify-between gap-3 border-b border-canvas/10 pb-4">
-              <span className="text-[9px] uppercase tracking-[0.18em] text-canvas/45">
+          <div className="order-2 min-w-0 rounded-2xl border border-line-strong bg-contrast p-6 font-mono text-xs text-on-contrast/75 shadow-card sm:p-7 lg:order-1">
+            <div className="flex items-center justify-between gap-3 border-b border-on-contrast/10 pb-4">
+              <span className="text-[9px] uppercase tracking-[0.18em] text-on-contrast/45">
                 API key anatomy
               </span>
-              <KeyIcon className="h-3.5 w-3.5 text-accent" />
+              <KeyIcon className="h-3.5 w-3.5 text-contrast-accent" />
             </div>
-            <p className="mt-5 break-all text-sm text-canvas">
-              lf_live_<span className="text-accent">a1b2c3d4e5f6</span>.
-              <span className="text-canvas/40">•••••••••••••••••••••••••••••••••••••••</span>
+            <p className="mt-5 break-all text-sm text-on-contrast">
+              lf_live_<span className="text-contrast-accent">a1b2c3d4e5f6</span>.
+              <span className="text-on-contrast/40">•••••••••••••••••••••••••••••••••••••••</span>
             </p>
-            <dl className="mt-6 space-y-3 border-t border-canvas/10 pt-5 text-[11px] leading-5">
+            <dl className="mt-6 space-y-3 border-t border-on-contrast/10 pt-5 text-[11px] leading-5">
               <div className="flex justify-between gap-4">
-                <dt className="uppercase tracking-[0.14em] text-canvas/40">Lookup prefix</dt>
-                <dd className="text-right text-canvas/80">Stored for fast lookup</dd>
+                <dt className="uppercase tracking-[0.14em] text-on-contrast/40">Lookup prefix</dt>
+                <dd className="text-right text-on-contrast/80">Stored for fast lookup</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="uppercase tracking-[0.14em] text-canvas/40">Secret</dt>
-                <dd className="text-right text-canvas/80">Shown once · never stored raw</dd>
+                <dt className="uppercase tracking-[0.14em] text-on-contrast/40">Secret</dt>
+                <dd className="text-right text-on-contrast/80">Shown once · never stored raw</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="uppercase tracking-[0.14em] text-canvas/40">Database</dt>
-                <dd className="text-right text-canvas/80">SHA-256 hash of full key</dd>
+                <dt className="uppercase tracking-[0.14em] text-on-contrast/40">Database</dt>
+                <dd className="text-right text-on-contrast/80">SHA-256 hash of full key</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="uppercase tracking-[0.14em] text-canvas/40">Scopes</dt>
-                <dd className="text-right text-canvas/80">Links + analytics only</dd>
+                <dt className="uppercase tracking-[0.14em] text-on-contrast/40">Scopes</dt>
+                <dd className="text-right text-on-contrast/80">Links + analytics only</dd>
               </div>
             </dl>
-            <p className="mt-5 text-[10px] leading-5 text-canvas/40">
+            <p className="mt-5 text-[10px] leading-5 text-on-contrast/40">
               Illustrative key layout. Values are placeholders.
             </p>
           </div>
@@ -276,7 +273,7 @@ export default function SecurityPage() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden border-b border-line bg-ink text-canvas">
+      <section className="relative overflow-hidden border-b border-line bg-contrast text-on-contrast">
         <div
           aria-hidden="true"
           className="blueprint-grid-light blueprint-radial-fade pointer-events-none absolute inset-0 opacity-70"
@@ -289,22 +286,22 @@ export default function SecurityPage() {
               title="The redirect path stays fast and predictable."
               description="Resolution is cache-first, limited clicks are claimed atomically, and click ingestion never holds up the response."
             />
-            <ul className="mt-8 space-y-3.5 text-sm leading-6 text-canvas/75">
+            <ul className="mt-8 space-y-3.5 text-sm leading-6 text-on-contrast/75">
               {REDIRECT_CONTROLS.map((control) => (
                 <li key={control} className="flex gap-2.5">
-                  <CheckIcon className="mt-1 h-3.5 w-3.5 shrink-0 text-accent" />
+                  <CheckIcon className="mt-1 h-3.5 w-3.5 shrink-0 text-contrast-accent" />
                   <span>{control}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="min-w-0 rounded-2xl border border-canvas/15 bg-canvas/[0.04] p-2 backdrop-blur-sm">
-            <div className="overflow-hidden rounded-xl border border-canvas/10 bg-ink/60">
-              <div className="border-b border-canvas/10 px-4 py-3 font-mono text-[9px] uppercase tracking-[0.18em] text-canvas/45">
+          <div className="min-w-0 rounded-2xl border border-on-contrast/15 bg-on-contrast/[0.04] p-2 backdrop-blur-sm">
+            <div className="overflow-hidden rounded-xl border border-on-contrast/10 bg-contrast/60">
+              <div className="border-b border-on-contrast/10 px-4 py-3 font-mono text-[9px] uppercase tracking-[0.18em] text-on-contrast/45">
                 Redirect response ledger
               </div>
-              <div className="divide-y divide-canvas/10">
+              <div className="divide-y divide-on-contrast/10">
                 {[
                   ['302', 'Found', 'Active link — destination resolved'],
                   ['410', 'Gone', 'Expired, paused, disabled, or click limit reached'],
@@ -314,13 +311,13 @@ export default function SecurityPage() {
                     key={code}
                     className="flex flex-col gap-1 px-4 py-4 sm:flex-row sm:items-center sm:gap-5"
                   >
-                    <span className="w-12 font-mono text-xl font-semibold tracking-[-0.03em] text-canvas">
+                    <span className="w-12 font-mono text-xl font-semibold tracking-[-0.03em] text-on-contrast">
                       {code}
                     </span>
-                    <span className="w-24 font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
+                    <span className="w-24 font-mono text-[10px] uppercase tracking-[0.14em] text-contrast-accent">
                       {name}
                     </span>
-                    <span className="font-mono text-[10px] leading-5 text-canvas/55 sm:flex-1 sm:text-right">
+                    <span className="font-mono text-[10px] leading-5 text-on-contrast/55 sm:flex-1 sm:text-right">
                       {detail}
                     </span>
                   </div>
@@ -447,9 +444,9 @@ export default function SecurityPage() {
       </section>
 
       <CtaBand
-        eyebrow="Put control to work"
-        title="Start with a workspace that already respects boundaries."
-        description="Create an account, verify your email, and invite teammates with the access they actually need."
+        eyebrow="Ready when you are"
+        title="Start with a workspace that keeps things separate."
+        description="Create a free account, verify your email, and invite teammates with the access they need — you stay in control."
       />
     </>
   );

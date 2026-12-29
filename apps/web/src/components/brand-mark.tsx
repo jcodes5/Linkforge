@@ -15,7 +15,7 @@ export function BrandMark({
       aria-hidden="true"
       className={cn(
         'relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]',
-        tone === 'inverse' ? 'bg-canvas text-ink' : 'bg-ink text-canvas',
+        tone === 'inverse' ? 'bg-on-contrast text-contrast' : 'bg-ink text-canvas',
         className,
       )}
     >
@@ -37,8 +37,9 @@ export function BrandMark({
       </svg>
       <span
         className={cn(
-          'absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-accent ring-2',
-          tone === 'inverse' ? 'ring-ink' : 'ring-canvas',
+          'absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full ring-2',
+          tone === 'inverse' ? 'bg-contrast-accent' : 'bg-accent',
+          tone === 'inverse' ? 'ring-contrast' : 'ring-canvas',
         )}
       />
     </span>
@@ -59,7 +60,7 @@ export function BrandLockup({
       href={href}
       className={cn(
         'inline-flex items-center gap-2.5 rounded-md text-lg font-semibold tracking-[-0.02em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent',
-        tone === 'inverse' ? 'text-canvas' : 'text-ink',
+        tone === 'inverse' ? 'text-on-contrast' : 'text-ink',
         className,
       )}
     >

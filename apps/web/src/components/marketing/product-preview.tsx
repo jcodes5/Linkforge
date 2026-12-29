@@ -27,14 +27,14 @@ export function HeroProductPreview() {
               </span>
             </div>
             <span className="shrink-0 rounded-full border border-line bg-canvas px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
-              302 Found
+              Live
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2">
             <div className="min-w-0 border-b border-line p-5 md:border-b-0 md:border-r">
               <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
-                Destination
+                Long link
               </p>
               <p className="mt-2 truncate font-mono text-[11px] text-ink">
                 https://docs.example.com/launch/quarterly-report?ref=campaign
@@ -42,7 +42,9 @@ export function HeroProductPreview() {
 
               <div className="my-4 flex items-center gap-2 text-accent">
                 <span aria-hidden="true" className="h-px flex-1 bg-line" />
-                <span className="font-mono text-[9px] uppercase tracking-[0.2em]">forge</span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.2em]">
+                  shortened to
+                </span>
                 <span aria-hidden="true" className="h-px flex-1 bg-line" />
               </div>
 
@@ -53,7 +55,7 @@ export function HeroProductPreview() {
                 <span className="truncate font-mono text-[11px] font-medium text-ink">
                   go.linkforge-shortner.website/r/forge7x
                 </span>
-                <span className="shrink-0 rounded bg-accent px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-white">
+                <span className="shrink-0 rounded bg-accent px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-on-accent">
                   Copy
                 </span>
               </div>
@@ -78,20 +80,20 @@ export function HeroProductPreview() {
 
               <div className="mt-4 rounded-lg border border-line bg-panel p-3">
                 <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
-                  Redirect path
+                  When someone clicks
                 </p>
                 <ol className="mt-2 space-y-1.5 font-mono text-[10px] leading-5 text-muted">
                   <li className="flex gap-2">
                     <span className="text-accent">01</span>
-                    <span>Redis cache lookup</span>
+                    <span>We find your link</span>
                   </li>
                   <li className="flex gap-2">
                     <span className="text-accent">02</span>
-                    <span>Claim limited click atomically</span>
+                    <span>Check it&apos;s still active</span>
                   </li>
                   <li className="flex gap-2">
                     <span className="text-accent">03</span>
-                    <span>Queue click · return 302</span>
+                    <span>Count the click and open your page</span>
                   </li>
                 </ol>
               </div>
@@ -100,7 +102,7 @@ export function HeroProductPreview() {
             <div className="min-w-0 bg-panel/80 p-5">
               <div className="flex items-center justify-between gap-2">
                 <p className="whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
-                  Click activity
+                  Clicks
                 </p>
                 <span className="whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
                   Last 7 days
@@ -133,7 +135,7 @@ export function HeroProductPreview() {
               <div className="mt-5 border-t border-line pt-4">
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
-                    Workspace roles
+                    Team access
                   </p>
                   <UsersIcon className="h-3.5 w-3.5 text-accent" />
                 </div>
@@ -152,7 +154,7 @@ export function HeroProductPreview() {
           </div>
         </div>
       </div>
-      <PreviewCaption>Illustrative product preview</PreviewCaption>
+      <PreviewCaption>Example preview of a link in LinkForge</PreviewCaption>
     </figure>
   );
 }
@@ -194,11 +196,13 @@ export function LinksTablePreview() {
       <div className="overflow-hidden rounded-2xl border border-line-strong bg-panel shadow-panel">
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div>
-            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">Workspace</p>
-            <p className="mt-0.5 text-sm font-semibold tracking-tight">Links</p>
+            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
+              Your workspace
+            </p>
+            <p className="mt-0.5 text-sm font-semibold tracking-tight">Your links</p>
           </div>
           <span className="rounded-full border border-line bg-canvas px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
-            All states
+            All links
           </span>
         </div>
         <div className="divide-y divide-line">
@@ -230,12 +234,12 @@ export function LinksTablePreview() {
         <div className="flex items-center justify-between border-t border-line bg-canvas/60 px-5 py-3 font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
           <span className="flex items-center gap-1.5">
             <GlobeIcon className="h-3 w-3" />
-            Platform domain
+            Links start with
           </span>
           <span>go.linkforge-shortner.website</span>
         </div>
       </div>
-      <PreviewCaption>Illustrative link table preview</PreviewCaption>
+      <PreviewCaption>Example preview of your link list</PreviewCaption>
     </figure>
   );
 }
@@ -253,7 +257,7 @@ export function AnalyticsPreview() {
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div>
             <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
-              Workspace analytics
+              Click report
             </p>
             <p className="mt-1 text-2xl font-semibold tracking-[-0.04em]">128 clicks</p>
           </div>
@@ -266,34 +270,41 @@ export function AnalyticsPreview() {
 
         <div className="px-5 pt-5">
           <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
-            <span>UTC daily clicks</span>
+            <span>Clicks per day</span>
             <span className="flex items-center gap-1.5">
               <ClockIcon className="h-3 w-3" />
-              Zero-filled series
+              Last 7 days
             </span>
           </div>
           <svg
             viewBox="0 0 360 120"
             className="mt-4 h-32 w-full"
             role="img"
-            aria-label="Illustrative upward click trend over seven UTC days"
+            aria-label="Example chart showing clicks trending upward over seven days"
           >
-            <line x1="0" y1="30" x2="360" y2="30" stroke="#e2e4e8" strokeWidth="1" />
-            <line x1="0" y1="60" x2="360" y2="60" stroke="#e2e4e8" strokeWidth="1" />
-            <line x1="0" y1="90" x2="360" y2="90" stroke="#e2e4e8" strokeWidth="1" />
+            <line x1="0" y1="30" x2="360" y2="30" stroke="var(--color-line)" strokeWidth="1" />
+            <line x1="0" y1="60" x2="360" y2="60" stroke="var(--color-line)" strokeWidth="1" />
+            <line x1="0" y1="90" x2="360" y2="90" stroke="var(--color-line)" strokeWidth="1" />
             <path
               d="M0 96 C40 94 55 70 90 74 C125 78 135 54 180 58 C225 62 235 36 280 42 C315 47 335 22 360 26 L360 120 L0 120 Z"
-              fill="#1f5fd0"
+              fill="var(--color-accent)"
               fillOpacity="0.08"
             />
             <path
               d="M0 96 C40 94 55 70 90 74 C125 78 135 54 180 58 C225 62 235 36 280 42 C315 47 335 22 360 26"
               fill="none"
-              stroke="#1f5fd0"
+              stroke="var(--color-accent)"
               strokeWidth="2.5"
               strokeLinecap="round"
             />
-            <circle cx="280" cy="42" r="4" fill="#1f5fd0" stroke="#ffffff" strokeWidth="2" />
+            <circle
+              cx="280"
+              cy="42"
+              r="4"
+              fill="var(--color-accent)"
+              stroke="var(--color-panel)"
+              strokeWidth="2"
+            />
           </svg>
           <div className="flex justify-between font-mono text-[8px] uppercase tracking-[0.12em] text-muted">
             <span>Day 1</span>
@@ -302,7 +313,9 @@ export function AnalyticsPreview() {
         </div>
 
         <div className="border-t border-line px-5 py-4">
-          <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">Top links</p>
+          <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
+            Most clicked links
+          </p>
           <div className="mt-3 space-y-3">
             {topLinks.map((link) => (
               <div key={link.code} className="flex items-center gap-3">
@@ -323,7 +336,7 @@ export function AnalyticsPreview() {
           </div>
         </div>
       </div>
-      <PreviewCaption>Illustrative analytics preview</PreviewCaption>
+      <PreviewCaption>Example preview of your click report</PreviewCaption>
     </figure>
   );
 }

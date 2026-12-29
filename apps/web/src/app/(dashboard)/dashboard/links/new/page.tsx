@@ -2,8 +2,8 @@
 
 import { createLinkSchema, hasWorkspacePermission } from '@linkforge/contracts';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useState, type FormEvent } from 'react';
 import { PageHeader } from '@/components/dashboard/page-header';
 import { ActionLink } from '@/components/marketing/action-link';
 import { Alert } from '@/components/ui/alert';
@@ -14,17 +14,33 @@ import { fromDateTimeLocal } from '@/features/links/format';
 import { useCreateLink } from '@/features/links/queries';
 import { useActiveWorkspace } from '@/features/workspaces/queries';
 import { ApiClientError } from '@/lib/api-client';
+import { normalizeDestinationUrl } from '@/lib/quick-shorten';
 
 type FieldErrors = Partial<
   Record<'destinationUrl' | 'title' | 'shortCode' | 'expiresAt' | 'maxClicks', string>
 >;
 
-export default function NewLinkPage() {
+function NewLinkLoading() {
+  return (
+    <div className="mx-auto max-w-2xl space-y-6">
+      <h1 className="sr-only">Create a short link</h1>
+      <div className="space-y-3">
+        <div className="h-3 w-24 animate-pulse rounded bg-line" />
+        <div className="h-10 w-64 animate-pulse rounded-lg bg-line" />
+      </div>
+      <div className="h-96 w-full animate-pulse rounded-2xl bg-line/70" />
+    </div>
+  );
+}
+
+function NewLinkPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const prefilledDestination = normalizeDestinationUrl(searchParams.get('destinationUrl') ?? '');
   const workspaceQuery = useActiveWorkspace();
   const workspace = workspaceQuery.workspace;
   const createMutation = useCreateLink(workspace?.id);
-  const [destinationUrl, setDestinationUrl] = useState('');
+  const [destinationUrl, setDestinationUrl] = useState(prefilledDestination ?? '');
   const [title, setTitle] = useState('');
   const [shortCode, setShortCode] = useState('');
   const [expiresAt, setExpiresAt] = useState('');
@@ -81,16 +97,7 @@ export default function NewLinkPage() {
   }
 
   if (workspaceQuery.isPending) {
-    return (
-      <div className="mx-auto max-w-2xl space-y-6">
-        <h1 className="sr-only">Create a short link</h1>
-        <div className="space-y-3">
-          <div className="h-3 w-24 animate-pulse rounded bg-line" />
-          <div className="h-10 w-64 animate-pulse rounded-lg bg-line" />
-        </div>
-        <div className="h-96 w-full animate-pulse rounded-2xl bg-line/70" />
-      </div>
-    );
+    return <NewLinkLoading />;
   }
 
   if (workspaceQuery.error || !workspace) {
@@ -151,6 +158,13 @@ export default function NewLinkPage() {
           />
         </div>
       </div>
+
+      {prefilledDestination ? (
+        <Alert tone="info">
+          We brought your link over from the home page. Check it looks right, then create your short
+          link.
+        </Alert>
+      ) : null}
 
       <form
         onSubmit={handleSubmit}
@@ -266,5 +280,13 @@ export default function NewLinkPage() {
         </div>
       </form>
     </div>
+  );
+}
+
+export default function NewLinkPage() {
+  return (
+    <Suspense fallback={<NewLinkLoading />}>
+      <NewLinkPageContent />
+    </Suspense>
   );
 }

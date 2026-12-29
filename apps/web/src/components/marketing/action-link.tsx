@@ -7,12 +7,12 @@ type ActionLinkVariant = 'primary' | 'secondary' | 'inverse' | 'outline-inverse'
 type ActionLinkSize = 'sm' | 'md';
 
 const VARIANT_CLASSES: Record<ActionLinkVariant, string> = {
-  primary: 'bg-accent text-white hover:bg-accent-strong focus-visible:outline-accent',
+  primary: 'bg-accent text-on-accent hover:bg-accent-strong focus-visible:outline-accent',
   secondary:
     'border border-line-strong bg-panel text-ink hover:border-ink/40 hover:bg-canvas focus-visible:outline-accent',
-  inverse: 'bg-canvas text-ink hover:bg-white focus-visible:outline-canvas',
+  inverse: 'bg-on-contrast text-contrast hover:bg-white focus-visible:outline-on-contrast',
   'outline-inverse':
-    'border border-canvas/30 text-canvas hover:border-canvas/70 hover:bg-canvas/10 focus-visible:outline-canvas',
+    'border border-on-contrast/30 text-on-contrast hover:border-on-contrast/70 hover:bg-on-contrast/10 focus-visible:outline-on-contrast',
 };
 
 const SIZE_CLASSES: Record<ActionLinkSize, string> = {

@@ -8,12 +8,12 @@ import { SUPPORT_EMAIL } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'FAQ',
   description:
-    'Answers about LinkForge accounts, short links, analytics, workspace roles, API keys, privacy, and abuse reporting.',
+    'Simple answers about LinkForge accounts, short links, click counts, team roles, API keys, privacy, and reporting.',
   alternates: { canonical: '/faq' },
   openGraph: {
     title: 'FAQ · LinkForge',
     description:
-      'Answers about LinkForge accounts, short links, analytics, workspace roles, API keys, privacy, and abuse reporting.',
+      'Simple answers about LinkForge accounts, short links, click counts, team roles, API keys, privacy, and reporting.',
     url: '/faq',
   },
 };
@@ -207,21 +207,21 @@ export default function FaqPage() {
             Questions, answered plainly.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
-            What LinkForge does today, how redirects and analytics behave, and which capabilities
-            are still on the roadmap.
+            What LinkForge does today, how short links and click counts work, and what is still on
+            the way.
           </p>
           <div className="mt-8 flex flex-wrap gap-3 text-sm">
             <Link
               href="/features"
               className="inline-flex items-center rounded-lg border border-line-strong bg-panel px-4 py-2 font-medium text-ink transition-colors hover:border-ink/40"
             >
-              Browse features
+              See features
             </Link>
             <Link
               href="/security"
               className="inline-flex items-center rounded-lg border border-line-strong bg-panel px-4 py-2 font-medium text-ink transition-colors hover:border-ink/40"
             >
-              Security overview
+              How we keep things safe
             </Link>
           </div>
         </div>
@@ -284,8 +284,8 @@ export default function FaqPage() {
 
       <CtaBand
         eyebrow="Ready when you are"
-        title="Forge your first link in a workspace built for teams."
-        description="Create an account, verify your email, and start with a personal workspace. Invite teammates when you are ready."
+        title="Share your first short link in a couple of minutes."
+        description="Create a free account, verify your email, and start with your own workspace. Invite your team when you are ready."
       />
     </>
   );

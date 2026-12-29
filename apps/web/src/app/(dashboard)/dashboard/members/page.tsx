@@ -332,19 +332,19 @@ export default function MembersPage() {
             ) : null}
 
             {createdInvitation ? (
-              <div className="mt-5 rounded-xl border border-ink bg-ink p-4 text-canvas sm:p-5">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-canvas/50">
+              <div className="mt-5 rounded-xl border border-contrast bg-contrast p-4 text-on-contrast sm:p-5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-on-contrast/50">
                   Single-use invitation
                 </p>
-                <p className="mt-1 text-sm font-semibold text-canvas">
+                <p className="mt-1 text-sm font-semibold text-on-contrast">
                   Invitation created for {createdInvitation.invitation.email}
                 </p>
-                <p className="mt-1 text-xs leading-5 text-canvas/65">
+                <p className="mt-1 text-xs leading-5 text-on-contrast/65">
                   Share this link with the invitee. It expires{' '}
                   {formatDateTime(createdInvitation.invitation.expiresAt)}.
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <code className="min-w-0 flex-1 break-all rounded-lg border border-canvas/15 bg-canvas/[0.06] px-3 py-2 font-mono text-xs text-canvas">
+                  <code className="min-w-0 flex-1 break-all rounded-lg border border-on-contrast/15 bg-on-contrast/[0.06] px-3 py-2 font-mono text-xs text-on-contrast">
                     {createdInvitation.acceptUrl}
                   </code>
                   <Button

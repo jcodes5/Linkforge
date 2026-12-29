@@ -16,6 +16,7 @@ import {
   ShieldIcon,
   UsersIcon,
 } from '@/components/marketing/icons';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { setActiveWorkspaceId } from '@/features/workspaces/active-workspace-store';
 import { useAccount, useSelectedWorkspaceId, useWorkspaces } from '@/features/workspaces/queries';
@@ -50,22 +51,22 @@ function DesktopNavLink({ item }: { item: NavItem }) {
       href={item.href}
       aria-current={item.active ? 'page' : undefined}
       className={cn(
-        'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas',
+        'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-contrast',
         item.active
-          ? 'bg-canvas/10 text-canvas'
-          : 'text-canvas/60 hover:bg-canvas/[0.06] hover:text-canvas',
+          ? 'bg-on-contrast/10 text-on-contrast'
+          : 'text-on-contrast/60 hover:bg-on-contrast/[0.06] hover:text-on-contrast',
       )}
     >
       {item.active ? (
         <span
           aria-hidden="true"
-          className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-accent"
+          className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-contrast-accent"
         />
       ) : null}
       <Icon
         className={cn(
           'h-4 w-4 shrink-0',
-          item.active ? 'text-canvas' : 'text-canvas/40 group-hover:text-canvas/70',
+          item.active ? 'text-on-contrast' : 'text-on-contrast/40 group-hover:text-on-contrast/70',
         )}
       />
       {item.label}
@@ -263,7 +264,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         Skip to main content
       </a>
 
-      <aside className="relative hidden overflow-hidden bg-ink text-canvas lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+      <aside className="relative hidden overflow-hidden bg-contrast text-on-contrast lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
         <div
           aria-hidden="true"
           className="blueprint-grid-light blueprint-radial-fade pointer-events-none absolute inset-0 opacity-60"
@@ -271,14 +272,14 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
         <div className="relative px-5 pb-2 pt-6">
           <BrandLockup href="/dashboard" tone="inverse" />
-          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.2em] text-canvas/45">
+          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.2em] text-on-contrast/45">
             Workspace console
           </p>
         </div>
 
         <div className="relative mt-5 px-4">
-          <div className="rounded-xl border border-canvas/10 bg-canvas/[0.04] p-3">
-            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-canvas/45">
+          <div className="rounded-xl border border-on-contrast/10 bg-on-contrast/[0.04] p-3">
+            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-on-contrast/45">
               Active workspace
             </p>
             {hasMultipleWorkspaces && activeWorkspace ? (
@@ -287,7 +288,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                 <select
                   value={activeWorkspace.id}
                   onChange={handleWorkspaceChange}
-                  className="w-full rounded-lg border border-canvas/20 bg-canvas px-2.5 py-2 text-xs font-medium text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20"
+                  className="w-full rounded-lg border border-on-contrast/20 bg-on-contrast px-2.5 py-2 text-xs font-medium text-contrast outline-none transition focus:border-contrast focus:ring-2 focus:ring-contrast/20"
                 >
                   {workspaceList.map((workspace) => (
                     <option key={workspace.id} value={workspace.id}>
@@ -297,16 +298,16 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                 </select>
               </label>
             ) : activeWorkspace ? (
-              <p className="mt-1.5 truncate text-sm font-medium text-canvas">
+              <p className="mt-1.5 truncate text-sm font-medium text-on-contrast">
                 {activeWorkspace.name}
               </p>
             ) : (
-              <p className="mt-1.5 text-xs text-canvas/45">Provisioning workspace…</p>
+              <p className="mt-1.5 text-xs text-on-contrast/45">Provisioning workspace…</p>
             )}
             {activeWorkspace ? (
-              <div className="mt-2 flex items-center justify-between gap-2 font-mono text-[10px] text-canvas/45">
+              <div className="mt-2 flex items-center justify-between gap-2 font-mono text-[10px] text-on-contrast/45">
                 <span className="truncate">/{activeWorkspace.slug}</span>
-                <span className="shrink-0 uppercase tracking-[0.12em] text-canvas/65">
+                <span className="shrink-0 uppercase tracking-[0.12em] text-on-contrast/65">
                   {activeWorkspace.role}
                 </span>
               </div>
@@ -315,7 +316,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </div>
 
         <nav aria-label="Dashboard" className="relative mt-6 flex-1 overflow-y-auto px-3 pb-4">
-          <p className="px-3 pb-2 font-mono text-[9px] uppercase tracking-[0.2em] text-canvas/35">
+          <p className="px-3 pb-2 font-mono text-[9px] uppercase tracking-[0.2em] text-on-contrast/35">
             Workspace
           </p>
           <div className="space-y-1">
@@ -326,7 +327,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
           {platformNav.length > 0 ? (
             <>
-              <p className="mt-6 px-3 pb-2 font-mono text-[9px] uppercase tracking-[0.2em] text-canvas/35">
+              <p className="mt-6 px-3 pb-2 font-mono text-[9px] uppercase tracking-[0.2em] text-on-contrast/35">
                 Platform
               </p>
               <div className="space-y-1">
@@ -338,31 +339,34 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           ) : null}
         </nav>
 
-        <div className="relative border-t border-canvas/10 p-4">
+        <div className="relative border-t border-on-contrast/10 p-4">
           <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-canvas/15 bg-canvas/[0.06] font-mono text-[11px] text-canvas/75"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-on-contrast/15 bg-on-contrast/[0.06] font-mono text-[11px] text-on-contrast/75"
             >
               {initials}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-canvas">{session.user.name}</p>
-              <p className="truncate text-xs text-canvas/50">{session.user.email}</p>
+              <p className="truncate text-sm font-medium text-on-contrast">{session.user.name}</p>
+              <p className="truncate text-xs text-on-contrast/50">{session.user.email}</p>
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between gap-2">
-            <Link
-              href="/"
-              className="rounded-md px-2 py-1.5 text-xs font-medium text-canvas/55 transition-colors hover:bg-canvas/10 hover:text-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
-            >
-              ← Public site
-            </Link>
+            <div className="flex items-center gap-1.5">
+              <Link
+                href="/"
+                className="rounded-md px-2 py-1.5 text-xs font-medium text-on-contrast/55 transition-colors hover:bg-on-contrast/10 hover:text-on-contrast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-contrast"
+              >
+                ← Public site
+              </Link>
+              <ThemeToggle tone="inverse" />
+            </div>
             <button
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="rounded-md px-2 py-1.5 text-xs font-semibold text-canvas/75 transition-colors hover:bg-canvas/10 hover:text-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-md px-2 py-1.5 text-xs font-semibold text-on-contrast/75 transition-colors hover:bg-on-contrast/10 hover:text-on-contrast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-contrast disabled:cursor-not-allowed disabled:opacity-50"
             >
               {signingOut ? 'Signing out…' : 'Sign out'}
             </button>
@@ -374,16 +378,19 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-40 border-b border-line/80 bg-canvas/85 backdrop-blur-md lg:hidden">
           <div className="flex h-16 items-center justify-between gap-3 px-5 sm:px-8">
             <BrandLockup href="/dashboard" />
-            <button
-              type="button"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-panel text-ink transition-colors hover:border-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              aria-expanded={menuOpen}
-              aria-controls="dashboard-mobile-menu"
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              onClick={() => setMenuOpen((value) => !value)}
-            >
-              {menuOpen ? <CloseIcon className="h-4 w-4" /> : <MenuIcon className="h-4 w-4" />}
-            </button>
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <button
+                type="button"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-panel text-ink transition-colors hover:border-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                aria-expanded={menuOpen}
+                aria-controls="dashboard-mobile-menu"
+                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                onClick={() => setMenuOpen((value) => !value)}
+              >
+                {menuOpen ? <CloseIcon className="h-4 w-4" /> : <MenuIcon className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
           {menuOpen ? (

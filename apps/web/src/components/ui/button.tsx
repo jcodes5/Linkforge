@@ -5,11 +5,11 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-accent text-white shadow-[0_1px_2px_rgba(20,22,26,0.12)] hover:bg-accent-strong focus-visible:outline-accent',
+    'bg-accent text-on-accent shadow-control hover:bg-accent-strong focus-visible:outline-accent',
   secondary:
     'border border-line-strong bg-panel text-ink hover:border-ink/40 hover:bg-canvas focus-visible:outline-accent',
   ghost: 'text-muted hover:bg-ink/5 hover:text-ink focus-visible:outline-accent',
-  danger: 'bg-danger text-white hover:bg-danger/90 focus-visible:outline-danger',
+  danger: 'bg-danger text-on-danger hover:bg-danger/90 focus-visible:outline-danger',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

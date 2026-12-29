@@ -159,7 +159,7 @@ export function InvitationAcceptance({ token }: { token: string }) {
 
         <Link
           href="/dashboard"
-          className="inline-flex w-full items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong"
+          className="inline-flex w-full items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition hover:bg-accent-strong"
         >
           Open dashboard
         </Link>
@@ -227,7 +227,7 @@ export function InvitationAcceptance({ token }: { token: string }) {
           </p>
           <Link
             href={signInHref}
-            className="inline-flex w-full items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong"
+            className="inline-flex w-full items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition hover:bg-accent-strong"
           >
             Sign in to accept
           </Link>

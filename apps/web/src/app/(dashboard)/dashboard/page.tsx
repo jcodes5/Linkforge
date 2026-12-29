@@ -256,7 +256,7 @@ export default function DashboardPage() {
                 <dt className="text-muted">Email</dt>
                 <dd
                   className={
-                    user?.emailVerified ? 'font-medium text-success' : 'font-medium text-amber-700'
+                    user?.emailVerified ? 'font-medium text-success' : 'font-medium text-warning'
                   }
                 >
                   {user?.emailVerified ? 'Verified' : 'Pending'}

@@ -11,7 +11,7 @@ export function CtaBand({
   description: string;
 }) {
   return (
-    <section className="relative overflow-hidden border-t border-line bg-ink text-canvas">
+    <section className="relative overflow-hidden border-t border-line bg-contrast text-on-contrast">
       <div
         aria-hidden="true"
         className="blueprint-grid-light blueprint-radial-fade pointer-events-none absolute inset-0 opacity-70"
@@ -22,13 +22,13 @@ export function CtaBand({
           <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-0.035em] text-balance sm:text-5xl">
             {title}
           </h2>
-          <p className="mt-4 max-w-xl text-sm leading-7 text-canvas/65 sm:text-base sm:leading-8">
+          <p className="mt-4 max-w-xl text-sm leading-7 text-on-contrast/65 sm:text-base sm:leading-8">
             {description}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
           <ActionLink href="/sign-up" variant="inverse" withArrow>
-            Create your workspace
+            Create a free account
           </ActionLink>
           <ActionLink href="/sign-in" variant="outline-inverse">
             Sign in
